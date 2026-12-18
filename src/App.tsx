@@ -538,9 +538,9 @@ export function App() {
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <h1 className="font-extrabold text-sm sm:text-lg tracking-tight text-amber-100 truncate-vn">
-                  {/* Lệnh 025: có "Tên họ" trong Cài đặt thì ghi "… HỌ <TÊN HỌ>" như bản họ dùng. */}
+                  {/* Anh Hùng chốt 18/12/2026: đầu trang hiện đúng "GIA PHẢ HỌ <TÊN HỌ>". Điền ô Tên họ = "Nguyễn Nam Định" trong Cài đặt. */}
                   {store.settings.ten_ho?.trim()
-                    ? `GIA PHẢ DÒNG TỘC HỌ ${store.settings.ten_ho.trim().toLocaleUpperCase('vi-VN')}`
+                    ? `GIA PHẢ HỌ ${store.settings.ten_ho.trim().toLocaleUpperCase('vi-VN')}`
                     : 'GIA PHẢ DÒNG TỘC'}
                 </h1>
                 {/* Realtime Connection Pill */}
