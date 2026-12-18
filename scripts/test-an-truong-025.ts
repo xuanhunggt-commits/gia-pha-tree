@@ -45,7 +45,7 @@ check('bảng Excel: bỏ 5 cột', !/'nghe_nghiep'|'noi_cong_tac'|'hoc_vi'|'hoc
 check('bảng Excel: ô nhà chồng chỉ con gái', /col === 'thong_tin_chong' && !showsHusbandInfo\(row\)/.test(excel));
 const app = doc('src/App.tsx');
 check('bỏ lọc Học vị', !app.includes('value="hoc_vi"'));
-check('tiêu đề theo Tên họ', /GIA PHẢ DÒNG TỘC HỌ \$\{store\.settings\.ten_ho/.test(app));
+check('tiêu đề theo Tên họ', /GIA PHẢ HỌ \$\{store\.settings\.ten_ho/.test(app));
 const canvas = doc('src/components/tree/OrgChartCanvas.tsx');
 const dau = canvas.slice(canvas.indexOf('Heritage header strip'), canvas.indexOf('Heritage header strip') + 700);
 check('banner rồng hiện cả máy tính', dau.includes('ui-title-banner.png') && !dau.includes('sm:hidden'));
