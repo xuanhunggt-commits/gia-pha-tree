@@ -526,18 +526,21 @@ export function App() {
         <div className="flex flex-wrap items-center justify-between gap-2.5">
           {/* Brand Title & Realtime Indicator */}
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-amber-400/15 border border-amber-300/60 flex items-center justify-center font-serif font-extrabold text-amber-300 text-base sm:text-lg shrink-0 shadow-inner">
-              {/* VITE_CHU_HUY_HIEU đặt chữ riêng trên huy hiệu; trống thì lấy chữ đầu Tên họ. */}
-              {((import.meta.env.VITE_CHU_HUY_HIEU as string | undefined) ?? '').trim() ||
-                (store.settings.ten_ho?.trim() || 'MẪU').charAt(0).toUpperCase()}
+            <div
+              className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-amber-400/15 border border-amber-300/60 flex items-center justify-center text-amber-300 text-2xl sm:text-[28px] leading-none shrink-0 shadow-inner"
+              style={{ fontFamily: "'Great Vibes', cursive" }}
+            >
+              {/* Huy hiệu chữ N thư pháp (họ Nguyễn Hữu - Nguyễn Xuân). */}
+              {((import.meta.env.VITE_CHU_HUY_HIEU as string | undefined) ?? '').trim() || 'N'}
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <h1 className="font-extrabold text-sm sm:text-lg tracking-tight text-amber-100 truncate-vn">
-                  {/* Anh Hùng chốt 18/12/2026: đầu trang hiện đúng "GIA PHẢ HỌ <TÊN HỌ>". Điền ô Tên họ = "Nguyễn Nam Định" trong Cài đặt. */}
+                  {/* Anh Hùng chốt 18/12/2026: đầu trang hiện đúng "GIA PHẢ HỌ <TÊN HỌ>".
+                      Điền ô Tên họ = "Nguyễn Nam Định" trong Cài đặt. */}
                   {store.settings.ten_ho?.trim()
                     ? `GIA PHẢ HỌ ${store.settings.ten_ho.trim().toLocaleUpperCase('vi-VN')}`
-                    : 'GIA PHẢ DÒNG TỘC'}
+                    : 'GIA PHẢ HỌ NGUYỄN HỮU - NGUYỄN XUÂN'}
                 </h1>
                 {/* Realtime Connection Pill */}
                 <span
