@@ -8,18 +8,24 @@ interface Props {
   autoFocus?: boolean;
   /** Class bổ sung cho ô nhập (vd py-2); mặc định py-2.5. */
   className?: string;
+  /** Tên ô cho trình duyệt lưu mật khẩu (vd "password"). */
+  name?: string;
+  /** Gợi ý tự điền: "current-password" để Chrome hỏi lưu/tự điền. */
+  autoComplete?: string;
 }
 
 /**
  * Ô nhập mật khẩu có nút con mắt ở cuối ô để hiện/ẩn mật khẩu (anh dặn
  * 11/12/2026) — tiêu chuẩn chung cho mọi ô mật khẩu trong app.
  */
-export function PasswordInput({ value, onChange, placeholder, autoFocus, className }: Props) {
+export function PasswordInput({ value, onChange, placeholder, autoFocus, className, name, autoComplete }: Props) {
   const [show, setShow] = useState(false);
   return (
     <div className="relative">
       <input
         type={show ? 'text' : 'password'}
+        name={name}
+        autoComplete={autoComplete}
         autoFocus={autoFocus}
         value={value}
         onChange={(e) => onChange(e.target.value)}
