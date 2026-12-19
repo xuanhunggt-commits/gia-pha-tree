@@ -421,17 +421,13 @@ export function App() {
   // client-side by the store (serverless auth is a later step).
   if (store.role === 'guest') {
     return (
-      <div className="h-dvh w-screen flex flex-col items-center justify-center overflow-hidden bg-[#f7ead0] text-stone-900 px-4">
-        <div className="relative w-full max-w-xl">
-          <img
-            src="/images/ui-title-banner.png"
-            alt="Gia phả dòng tộc"
-            className="w-full h-auto rounded-xl shadow-lg border-2 border-amber-700/40"
-          />
-        </div>
-        <div className="mt-6 max-w-md w-full bg-white/85 backdrop-blur border border-amber-900/25 rounded-2xl shadow-xl p-6 text-center">
-          <h1 className="font-display font-bold text-xl text-red-900">
-            Gia phả dòng tộc
+      <div
+        className="h-dvh w-screen flex flex-col items-center justify-center overflow-hidden text-stone-900 px-4 bg-cover bg-center"
+        style={{ backgroundImage: "url('/images/nha-tho-ho.jpg')" }}
+      >
+        <div className="max-w-md w-full bg-white/88 backdrop-blur border border-amber-900/25 rounded-2xl shadow-xl p-6 text-center">
+          <h1 className="font-display font-bold text-xl text-red-900 leading-snug">
+            GIA PHẢ HỌ TỘC NGUYỄN HỮU - NGUYỄN XUÂN NAM ĐỊNH
           </h1>
           <p className="mt-2 text-sm text-stone-600 leading-relaxed">
             Phả đồ chỉ dành cho người trong họ. Vui lòng nhập mật khẩu Thành viên
