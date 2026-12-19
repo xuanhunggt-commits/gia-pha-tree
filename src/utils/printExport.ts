@@ -562,7 +562,7 @@ function drawFamilyCard(
       ctx.fillStyle = '#451a03';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText('GIA PHẢ DÒNG TỘC', x + w / 2, y + stripH / 2);
+      ctx.fillText('GIA PHẢ HỌ TỘC NGUYỄN HỮU - NGUYỄN XUÂN', x + w / 2, y + stripH / 2);
       ctx.textAlign = 'left';
       ctx.textBaseline = 'alphabetic';
     }
@@ -862,7 +862,7 @@ export async function renderPrintCanvas(
     ctx.fillStyle = COLORS.titleRed;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('GIA PHẢ DÒNG TỘC', totalW / 2, cy + 20);
+    ctx.fillText('GIA PHẢ HỌ TỘC NGUYỄN HỮU - NGUYỄN XUÂN', totalW / 2, cy + 20);
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
     cy += 44;
@@ -987,7 +987,7 @@ export async function renderPrintCanvas(
     cy + margin + treeH + 16,
   );
   ctx.fillText(
-    'Gia phả dòng tộc',
+    'Gia phả họ tộc Nguyễn Hữu - Nguyễn Xuân',
     totalW / 2,
     cy + margin + treeH + 38,
   );

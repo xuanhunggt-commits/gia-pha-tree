@@ -138,7 +138,7 @@ export function googleCalendarGioUrl(
     dates: `${yyyymmdd(solar)}/${yyyymmdd(plusDays(solar, 1))}`,
     details:
       `Ngày giỗ Âm lịch ${member.ngay_gio_am} của ${member.ho_ten} (Đời ${member.doi}) — ` +
-      `Gia phả dòng tộc. Nhắc trước: đặt thông báo trước ${remindDays} ngày khi lưu sự kiện này.`,
+      `Gia phả họ tộc Nguyễn Hữu - Nguyễn Xuân. Nhắc trước: đặt thông báo trước ${remindDays} ngày khi lưu sự kiện này.`,
     ctz: 'Asia/Ho_Chi_Minh',
   });
   return `https://calendar.google.com/calendar/render?${params.toString()}`;
@@ -213,7 +213,7 @@ export function buildGioIcs(
         `DTEND;VALUE=DATE:${yyyymmdd(plusDays(solar, 1))}`,
         `SUMMARY:${icsEscape(gioEventTitle(member))}`,
         `DESCRIPTION:${icsEscape(
-          `Ngày giỗ Âm lịch ${member.ngay_gio_am} của ${member.ho_ten} (Đời ${member.doi}) — Gia phả dòng tộc.`,
+          `Ngày giỗ Âm lịch ${member.ngay_gio_am} của ${member.ho_ten} (Đời ${member.doi}) — Gia phả họ tộc Nguyễn Hữu - Nguyễn Xuân.`,
         )}`,
         'BEGIN:VALARM',
         'ACTION:DISPLAY',

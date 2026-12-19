@@ -51,11 +51,11 @@ export function drawPosterTitle(ctx: Ctx, members: Member[], text?: PosterTextSe
   // vừa bề rộng tối đa 190mm; họ dài thì tự co thêm, hai dòng cùng cỡ.
   const titleFont = (s: number) => { ctx.font = `600 ${s}px "Barlow Semi Condensed", "Be Vietnam Pro", sans-serif`; };
   const fitTitle = (t: string) => { let s = 28; titleFont(s); while (s > 10 && ctx.measureText(t).width > POSTER_TITLE_ZONE.maxTextW) { s -= 1; titleFont(s); } return s; };
-  const line2 = surname ? `HỌ ${surname}` : '';
-  const titleSize = Math.min(fitTitle('GIA PHẢ DÒNG TỘC'), line2 ? fitTitle(line2) : 28);
+  const line2 = surname;
+  const titleSize = Math.min(fitTitle('GIA PHẢ HỌ TỘC'), line2 ? fitTitle(line2) : 28);
   titleFont(titleSize);
   const titleCx = (POSTER_TITLE_ZONE.x0 + POSTER_TITLE_ZONE.x1) / 2; // tâm ô giấy, lệch tâm khổ 10mm
-  ctx.fillText('GIA PHẢ DÒNG TỘC', titleCx, POSTER_TITLE_ZONE.line1Y);
+  ctx.fillText('GIA PHẢ HỌ TỘC', titleCx, POSTER_TITLE_ZONE.line1Y);
   if (line2) ctx.fillText(line2, titleCx, POSTER_TITLE_ZONE.line2Y);
   // Câu đối dọc đỏ 2 bên: mỗi từ một dòng trong cột câu đối của khung.
   ctx.fillStyle = '#b91c1c';
