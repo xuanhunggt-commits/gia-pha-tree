@@ -118,11 +118,25 @@ export const LoginModal: React.FC<LoginModalProps> = ({
             <label className="block font-bold text-stone-700 mb-1">
               Nhập mật khẩu Thành viên hoặc Admin:
             </label>
+            {/* Ô tên đăng nhập ẩn để Chrome lưu mật khẩu đúng chuẩn:
+                người dùng chỉ gõ mật khẩu, Chrome lưu kèm tên "gia-pha". */}
+            <input
+              type="text"
+              name="username"
+              autoComplete="username"
+              defaultValue="gia-pha"
+              readOnly
+              hidden
+              aria-hidden="true"
+              tabIndex={-1}
+            />
             <PasswordInput
               value={password}
               onChange={setPassword}
               placeholder="Nhập mật khẩu để nâng quyền..."
               autoFocus
+              name="password"
+              autoComplete="current-password"
             />
             {err && <p className="text-red-700 font-semibold mt-1.5">{err}</p>}
           </div>
