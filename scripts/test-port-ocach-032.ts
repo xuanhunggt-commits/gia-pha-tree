@@ -56,7 +56,7 @@ check('bản in nhà thờ truyền khungCoSanChu', /drawRowPoster\([^;]*khungCo
 
 const app = readFileSync('src/App.tsx', 'utf8');
 check('huy hiệu đọc VITE_CHU_HUY_HIEU', app.includes('VITE_CHU_HUY_HIEU'));
-check('huy hiệu chữ N thư pháp khi trống', app.includes("'N'") && app.includes('Great Vibes'));
+check('huy hiệu chữ N hoa khi trống', app.includes("'N'") && app.includes('font-serif font-extrabold'));
 // Lệnh 037: nút khiên trên thanh trên cùng đã bỏ; nút Tiến độ nằm trong hộp
 // Xác nhận, cho cả Admin và Thành viên (Thành viên chỉ xem; kiểm ở test 037).
 check('có lối mở Tiến độ xác nhận', app.includes('setConfirmationProgressOpen(true)'));
