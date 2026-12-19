@@ -31,8 +31,8 @@ const members = [{ id: 'D1', ho_ten: 'Nguyễn Văn A', doi: 1 } as unknown as M
 
 const a = fakeCtx();
 drawPosterTitle(a.ctx, members, { ten_ho: 'Nguyễn' });
-check('mặc định vẫn vẽ tiêu đề cuộn thư', a.texts.includes('GIA PHẢ DÒNG TỘC'));
-check('mặc định vẫn vẽ "HỌ NGUYỄN"', a.texts.includes('HỌ NGUYỄN'));
+check('mặc định vẫn vẽ tiêu đề cuộn thư', a.texts.includes('GIA PHẢ HỌ TỘC'));
+check('mặc định vẫn vẽ "NGUYỄN"', a.texts.includes('NGUYỄN'));
 check('mặc định vẫn vẽ câu đối', a.texts.length > 10, `số chữ ${a.texts.length}`);
 
 const b = fakeCtx();
@@ -56,7 +56,7 @@ check('bản in nhà thờ truyền khungCoSanChu', /drawRowPoster\([^;]*khungCo
 
 const app = readFileSync('src/App.tsx', 'utf8');
 check('huy hiệu đọc VITE_CHU_HUY_HIEU', app.includes('VITE_CHU_HUY_HIEU'));
-check('huy hiệu vẫn lấy chữ đầu Tên họ khi trống', app.includes("charAt(0).toUpperCase()"));
+check('huy hiệu chữ N thư pháp khi trống', app.includes("'N'") && app.includes('Great Vibes'));
 // Lệnh 037: nút khiên trên thanh trên cùng đã bỏ; nút Tiến độ nằm trong hộp
 // Xác nhận, cho cả Admin và Thành viên (Thành viên chỉ xem; kiểm ở test 037).
 check('có lối mở Tiến độ xác nhận', app.includes('setConfirmationProgressOpen(true)'));
