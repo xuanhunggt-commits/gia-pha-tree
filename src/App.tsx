@@ -527,10 +527,9 @@ export function App() {
           {/* Brand Title & Realtime Indicator */}
           <div className="flex items-center gap-2.5 min-w-0">
             <div
-              className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-amber-400/15 border border-amber-300/60 flex items-center justify-center text-amber-300 text-2xl sm:text-[28px] leading-none shrink-0 shadow-inner"
-              style={{ fontFamily: "'Great Vibes', cursive" }}
+              className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-amber-400/15 border border-amber-300/60 flex items-center justify-center font-serif font-extrabold text-amber-300 text-xl sm:text-2xl leading-none shrink-0 shadow-inner"
             >
-              {/* Huy hiệu chữ N thư pháp (họ Nguyễn Hữu - Nguyễn Xuân). */}
+              {/* Huy hiệu chữ N hoa (họ Nguyễn Hữu - Nguyễn Xuân). */}
               {((import.meta.env.VITE_CHU_HUY_HIEU as string | undefined) ?? '').trim() || 'N'}
             </div>
             <div className="min-w-0">
