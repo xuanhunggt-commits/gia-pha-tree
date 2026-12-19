@@ -74,7 +74,7 @@ const DEFAULT_SETTINGS: AppSettings = {
   id: 'default',
   reminder_email: '',
   reminder_days_before: 3,
-  ten_ho: 'MẪU',
+  ten_ho: 'Nguyễn Hữu - Nguyễn Xuân',
   cau_doi_trai: 'Phúc Đức Tổ Tiên Gieo Trồng Từ Kiếp Trước',
   cau_doi_phai: 'Nhân Tâm Con Cháu Bồi Đắp Mãi Về Sau',
 };
@@ -88,7 +88,7 @@ function normalizeSettings(row: any): AppSettings {
     id: 'default',
     reminder_email: typeof row?.reminder_email === 'string' ? row.reminder_email : '',
     reminder_days_before: Number.isFinite(days) ? Math.min(30, Math.max(0, Math.round(days))) : 3,
-    ten_ho: !rawTenHo ? 'MẪU' : rawTenHo,
+    ten_ho: !rawTenHo || rawTenHo === 'MẪU' ? 'Nguyễn Hữu - Nguyễn Xuân' : rawTenHo,
     cau_doi_trai: typeof row?.cau_doi_trai === 'string' ? row.cau_doi_trai : 'Phúc Đức Tổ Tiên Gieo Trồng Từ Kiếp Trước',
     cau_doi_phai: typeof row?.cau_doi_phai === 'string' ? row.cau_doi_phai : 'Nhân Tâm Con Cháu Bồi Đắp Mãi Về Sau',
     updated_at: row?.updated_at,
