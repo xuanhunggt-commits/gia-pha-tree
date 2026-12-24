@@ -142,6 +142,20 @@ export function App() {
     window.addEventListener('beforeinstallprompt', handler);
     return () => window.removeEventListener('beforeinstallprompt', handler);
   }, []);
+  const [runningAsApp, setRunningAsApp] = useState<boolean>(
+    () =>
+      typeof window !== 'undefined' &&
+      (window.matchMedia?.('(display-mode: standalone)').matches ||
+        (window.navigator as any).standalone === true),
+  );
+  useEffect(() => {
+    const onInstalled = () => {
+      setRunningAsApp(true);
+      setDeferredInstallPrompt(null);
+    };
+    window.addEventListener('appinstalled', onInstalled);
+    return () => window.removeEventListener('appinstalled', onInstalled);
+  }, [setDeferredInstallPrompt]);
 
   // Close search dropdown on outside click
   useEffect(() => {
@@ -969,15 +983,18 @@ export function App() {
               <span>Hướng dẫn</span>
             </button>
 
-            {/* PWA Install Guide / Native Install Button */}
-            <button
-              type="button"
-              onClick={() => setPwaModalOpen(true)}
-              className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-amber-200 border border-white/15 transition cursor-pointer"
-              title="Cài đặt App ra màn hình chính Điện thoại / Máy tính (PWA)"
-            >
-              <Smartphone className="w-4 h-4" />
-            </button>
+            {/* Cài như app ra màn hình chính (ẩn khi đã cài và đang mở như app) */}
+            {!runningAsApp && (
+              <button
+                type="button"
+                onClick={() => setPwaModalOpen(true)}
+                className="min-h-9 px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-amber-100 border border-white/15 text-xs font-bold inline-flex items-center gap-1 transition cursor-pointer"
+                title="Cài như app ra màn hình chính, xem được cả khi không có mạng"
+              >
+                <Smartphone className="w-4 h-4 text-amber-200" />
+                <span>Cài như app</span>
+              </button>
+            )}
 
             {/* Role Badge / Login Switcher */}
             <button
@@ -1038,6 +1055,26 @@ export function App() {
           </div>
         )}
       </header>
+
+      {/* Đang xem bản lưu trên máy (mất mạng): báo rõ + nút tải lại */}
+      {store.offlineData && store.members.length > 0 && (
+        <div className="px-3 py-2 bg-sky-100 border-b border-sky-300 text-sky-950 shrink-0 z-20 flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-center">
+          <p className="text-base font-semibold">
+            Đang xem bản lưu trên máy (chưa có mạng)
+            {store.offlineSavedAt
+              ? ` — lưu lúc ${new Date(store.offlineSavedAt).toLocaleString('vi-VN')}`
+              : ''}
+            .
+          </p>
+          <button
+            type="button"
+            onClick={() => void store.reloadData()}
+            className="min-h-9 px-3 py-1.5 rounded-xl bg-red-800 hover:bg-red-900 text-white text-sm font-bold cursor-pointer shadow-sm transition"
+          >
+            Tải lại
+          </button>
+        </div>
+      )}
 
       {/* Thanh nút to, chữ lớn cho Thành viên (người cao tuổi dễ dùng):
           4 việc chính, dùng lại đúng tính năng cây / tìm / giỗ / hướng dẫn. */}
