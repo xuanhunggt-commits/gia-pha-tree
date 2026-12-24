@@ -1,26 +1,20 @@
 {
   "id": "/",
-  "name": "Gia Phả Họ Tộc Nguyễn Hữu - Nguyễn Xuân",
-  "short_name": "Gia Phả Họ Tộc",
-  "description": "Ứng dụng quản lý và tra cứu gia phả dòng tộc Dòng Tộc dạng Org Chart real-time",
+  "name": "Gia phả họ Nguyễn Hữu - Nguyễn Xuân",
+  "short_name": "Gia phả họ Nguyễn",
+  "description": "Tra cứu gia phả họ Nguyễn Hữu - Nguyễn Xuân, Nam Định. Cài như app để xem cả khi không có mạng.",
+  "lang": "vi",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "background_color": "#fdf8ef",
   "theme_color": "#991b1b",
   "orientation": "any",
+  "categories": ["lifestyle", "reference"],
   "icons": [
-    {
-      "src": "/icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "/icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
-    }
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }
