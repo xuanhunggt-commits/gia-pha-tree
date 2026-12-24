@@ -1044,9 +1044,9 @@ export function App() {
       {store.role === 'member' && (
         <nav
           aria-label="Việc chính"
-          className="px-3 py-2 bg-amber-50 border-b border-amber-200 shrink-0 z-20"
+          className="px-3 py-1.5 bg-amber-50 border-b border-amber-200 shrink-0 z-20"
         >
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 max-w-3xl mx-auto">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 max-w-3xl mx-auto">
             <button
               type="button"
               onClick={() => {
@@ -1054,34 +1054,34 @@ export function App() {
                 setSimpleSearchOpen(false);
                 treeActions?.expandAll();
               }}
-              className="min-h-14 px-3 py-3 rounded-2xl bg-red-800 hover:bg-red-900 text-white text-base sm:text-lg font-bold inline-flex items-center justify-center gap-2 shadow cursor-pointer transition"
+              className="min-h-9 px-2 py-1.5 rounded-xl bg-red-800 hover:bg-red-900 text-white text-sm sm:text-base font-bold inline-flex items-center justify-center gap-2 shadow cursor-pointer transition"
             >
-              <FolderTree className="w-6 h-6 shrink-0" />
+              <FolderTree className="w-4 h-4 shrink-0" />
               Xem cây phả đồ
             </button>
             <button
               type="button"
               aria-expanded={simpleSearchOpen}
               onClick={() => setSimpleSearchOpen((v) => !v)}
-              className="min-h-14 px-3 py-3 rounded-2xl bg-white hover:bg-amber-100 border-2 border-amber-400 text-red-900 text-base sm:text-lg font-bold inline-flex items-center justify-center gap-2 shadow-sm cursor-pointer transition"
+              className="min-h-9 px-2 py-1.5 rounded-xl bg-white hover:bg-amber-100 border-2 border-amber-400 text-red-900 text-sm sm:text-base font-bold inline-flex items-center justify-center gap-2 shadow-sm cursor-pointer transition"
             >
-              <Search className="w-6 h-6 shrink-0" />
+              <Search className="w-4 h-4 shrink-0" />
               Tìm người
             </button>
             <button
               type="button"
               onClick={() => setLunarModalOpen(true)}
-              className="min-h-14 px-3 py-3 rounded-2xl bg-white hover:bg-amber-100 border-2 border-amber-400 text-red-900 text-base sm:text-lg font-bold inline-flex items-center justify-center gap-2 shadow-sm cursor-pointer transition"
+              className="min-h-9 px-2 py-1.5 rounded-xl bg-white hover:bg-amber-100 border-2 border-amber-400 text-red-900 text-sm sm:text-base font-bold inline-flex items-center justify-center gap-2 shadow-sm cursor-pointer transition"
             >
-              <Calendar className="w-6 h-6 shrink-0" />
+              <Calendar className="w-4 h-4 shrink-0" />
               Ngày giỗ sắp tới
             </button>
             <button
               type="button"
               onClick={() => setGuideOpen(true)}
-              className="min-h-14 px-3 py-3 rounded-2xl bg-white hover:bg-amber-100 border-2 border-amber-400 text-red-900 text-base sm:text-lg font-bold inline-flex items-center gap-2 justify-center shadow-sm cursor-pointer transition"
+              className="min-h-9 px-2 py-1.5 rounded-xl bg-white hover:bg-amber-100 border-2 border-amber-400 text-red-900 text-sm sm:text-base font-bold inline-flex items-center gap-2 justify-center shadow-sm cursor-pointer transition"
             >
-              <HelpCircle className="w-6 h-6 shrink-0" />
+              <HelpCircle className="w-4 h-4 shrink-0" />
               Hướng dẫn
             </button>
           </div>
