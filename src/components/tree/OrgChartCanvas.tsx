@@ -810,10 +810,11 @@ export const OrgChartCanvas: React.FC<OrgChartCanvasProps> = ({
         </div>
       )}
 
-      {/* Bottom-Right Zoom / Pan Controls */}
+      {/* Bottom-Right Zoom / Pan Controls — nút có chữ to rõ cho người
+          cao tuổi: "Về Cụ Tổ" và "Vừa màn hình" bấm dễ trên điện thoại. */}
       <div
         data-no-pan="true"
-        className="absolute bottom-3 right-3 z-10 flex flex-col sm:flex-row items-center gap-1 bg-white/95 backdrop-blur border border-stone-300 rounded-xl p-1 shadow-md"
+        className="absolute bottom-3 right-3 z-10 flex flex-wrap justify-end items-center gap-1.5 max-w-[calc(100vw-1.5rem)] bg-white/95 backdrop-blur border border-stone-300 rounded-2xl p-1.5 shadow-md"
       >
         <button
           type="button"
@@ -834,22 +835,24 @@ export const OrgChartCanvas: React.FC<OrgChartCanvasProps> = ({
         >
           <ZoomOut className="w-6 h-6" />
         </button>
-        <div className="w-full h-px sm:w-px sm:h-4 bg-stone-200" />
+        <div className="w-full h-px sm:w-px sm:h-8 bg-stone-200" />
         <button
           type="button"
           onClick={() => centerOnRoot()}
-          className="zoom-btn rounded-lg hover:bg-stone-100 text-stone-700 cursor-pointer flex items-center justify-center"
-          title="Về Cụ Tổ / Gốc nhánh"
+          className="min-h-12 px-3.5 py-2.5 rounded-xl bg-red-800 hover:bg-red-900 text-white text-base font-bold cursor-pointer inline-flex items-center justify-center gap-1.5 shadow"
+          title="Đưa khung nhìn về Cụ Tổ / gốc nhánh đang xem"
         >
-          <Crosshair className="w-6 h-6" />
+          <Crosshair className="w-6 h-6 shrink-0" />
+          Về Cụ Tổ
         </button>
         <button
           type="button"
           onClick={fitEntireTree}
-          className="zoom-btn rounded-lg hover:bg-stone-100 text-stone-700 cursor-pointer flex items-center justify-center"
-          title="Thu vừa toàn khung hình"
+          className="min-h-12 px-3.5 py-2.5 rounded-xl bg-white hover:bg-amber-50 border-2 border-amber-400 text-red-900 text-base font-bold cursor-pointer inline-flex items-center justify-center gap-1.5 shadow-sm"
+          title="Thu cây vừa toàn màn hình"
         >
-          <Maximize2 className="w-6 h-6" />
+          <Maximize2 className="w-6 h-6 shrink-0" />
+          Vừa màn hình
         </button>
       </div>
 
