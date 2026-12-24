@@ -279,6 +279,8 @@ export function App() {
   };
   // Điện thoại: danh sách giỗ xổ xuống + panel "Hướng dẫn hiển thị" xổ xuống.
   const [gioListOpen, setGioListOpen] = useState(false);
+  // Thanh nút to cho Thành viên: ô tìm người chữ lớn xổ xuống khi bấm "Tìm người".
+  const [simpleSearchOpen, setSimpleSearchOpen] = useState(false);
   const [displayGuideOpen, setDisplayGuideOpen] = useState(false);
   // 3 thao tác mở/thu cây do OrgChartCanvas đăng ký (một nguồn trạng thái).
   const [treeActions, setTreeActions] = useState<TreeControlActions | null>(null);
@@ -289,12 +291,12 @@ export function App() {
 
   // Ô tìm kiếm dùng chung: màn rộng nằm trong header, điện thoại nằm ngoài
   // header bên phải nút "Hướng dẫn hiển thị" — một trạng thái duy nhất.
-  const renderSearchBox = (variant: 'header' | 'mobile', wrapClassName: string) => (
+  const renderSearchBox = (variant: 'header' | 'mobile' | 'simple', wrapClassName: string) => (
     <div data-search-wrap className={wrapClassName}>
       <Search
-        className={`w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none ${
-          variant === 'header' ? 'text-amber-200/70' : 'text-amber-900/50'
-        }`}
+        className={`absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none ${
+          variant === 'simple' ? 'w-6 h-6 text-amber-900/60' : 'w-4 h-4'
+        } ${variant === 'header' ? 'text-amber-200/70' : 'text-amber-900/50'}`}
       />
       <input
         type="text"
@@ -307,11 +309,18 @@ export function App() {
           setSearchQuery(e.target.value);
           setSearchDropdownOpen(true);
         }}
-        placeholder="Tìm họ tên, năm sinh, ngày giỗ..."
+        autoFocus={variant === 'simple'}
+        placeholder={
+          variant === 'simple'
+            ? 'Gõ tên người cần tìm (không cần dấu)…'
+            : 'Tìm họ tên, năm sinh, ngày giỗ...'
+        }
         className={
           variant === 'header'
             ? 'w-full pl-9 pr-8 py-1.5 rounded-xl bg-red-950/70 border border-amber-300/35 text-xs sm:text-sm text-white placeholder:text-amber-200/55 focus:outline-none focus:ring-2 focus:ring-amber-400'
-            : 'w-full pl-9 pr-8 py-1.5 rounded-xl bg-white border border-amber-300 text-xs text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-400'
+            : variant === 'simple'
+              ? 'w-full pl-11 pr-10 py-3.5 rounded-2xl bg-white border-2 border-amber-400 text-lg text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-400'
+              : 'w-full pl-9 pr-8 py-1.5 rounded-xl bg-white border border-amber-300 text-xs text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-400'
         }
       />
       {searchQuery && (
@@ -330,13 +339,13 @@ export function App() {
       {searchDropdownOpen && searchQuery.trim() && (
         <div
           className={`absolute mt-1.5 bg-white text-stone-900 rounded-xl shadow-2xl border border-stone-200 max-h-96 overflow-y-auto overscroll-contain z-50 divide-y divide-stone-100 ${
-            variant === 'header'
-              ? 'left-0 right-0'
-              : 'right-0 w-[min(22rem,calc(100vw-1.5rem))]'
+            variant === 'mobile'
+              ? 'right-0 w-[min(22rem,calc(100vw-1.5rem))]'
+              : 'left-0 right-0'
           }`}
         >
           {searchResults.length === 0 ? (
-            <div className="p-3 text-xs text-stone-500 text-center">
+            <div className={`p-3 text-stone-500 text-center ${variant === 'simple' ? 'text-base py-4' : 'text-xs'}`}>
               Không tìm thấy thành viên khớp với "{searchQuery}"
             </div>
           ) : (
@@ -346,13 +355,16 @@ export function App() {
                 type="button"
                 onClick={() => {
                   setSearchDropdownOpen(false);
+                  setSimpleSearchOpen(false);
                   jumpAndFocusMember(m, true);
                 }}
-                className="w-full px-3.5 py-2 text-left hover:bg-amber-50 flex items-center justify-between gap-2 cursor-pointer"
+                className={`w-full text-left hover:bg-amber-50 flex items-center justify-between gap-2 cursor-pointer ${
+                  variant === 'simple' ? 'px-4 py-3.5' : 'px-3.5 py-2'
+                }`}
               >
                 <div className="min-w-0">
-                  <div className="font-bold text-xs text-stone-900 truncate-vn">{m.ho_ten}</div>
-                  <div className="text-[11px] text-stone-500 truncate">
+                  <div className={`font-bold text-stone-900 truncate-vn ${variant === 'simple' ? 'text-lg' : 'text-xs'}`}>{m.ho_ten}</div>
+                  <div className={`text-stone-500 truncate ${variant === 'simple' ? 'text-base' : 'text-[11px]'}`}>
                     Đời {m.doi}
                     {m.nam_sinh ? `• Sinh: ${m.nam_sinh}` : ''}
                     {m.ngay_gio_am ? `• Giỗ: ${m.ngay_gio_am} ÂL` : ''}
@@ -444,6 +456,95 @@ export function App() {
             Mật khẩu do trưởng họ giữ. Đăng xuất sẽ khóa lại phả đồ.
           </p>
         </div>
+        <LoginModal
+          open={loginModalOpen}
+          currentRole={store.role}
+          onLogin={store.loginWithPassword}
+          onLogout={store.logout}
+          onClose={() => setLoginModalOpen(false)}
+        />
+      </div>
+    );
+  }
+
+  // Đang tải dữ liệu thật / tải lỗi: hiện màn hình rõ ràng, chữ to, nút
+  // Tải lại to — không hiện cây trống và không bao giờ hiện họ Mẫu.
+  if (
+    store.isSupabaseConfigured &&
+    !confirmationRootId &&
+    store.members.length === 0 &&
+    (store.loading || store.loadError)
+  ) {
+    return (
+      <div className="h-dvh w-screen flex flex-col items-center justify-center overflow-hidden bg-[#fdf8ef] text-stone-900 px-4">
+        <div className="max-w-md w-full bg-white border border-amber-900/25 rounded-2xl shadow-xl p-6 text-center">
+          <h1 className="font-display font-bold text-xl text-red-900 leading-snug">
+            GIA PHẢ HỌ NGUYỄN HỮU - NGUYỄN XUÂN
+          </h1>
+          {store.loading ? (
+            <>
+              <div
+                className="mx-auto mt-6 h-12 w-12 rounded-full border-4 border-amber-200 border-t-red-800 animate-spin"
+                aria-hidden="true"
+              />
+              <p className="mt-4 text-2xl font-bold text-stone-800">Đang tải gia phả…</p>
+              <p className="mt-2 text-base text-stone-600">Bác chờ một chút ạ.</p>
+            </>
+          ) : (
+            <>
+              <p className="mt-4 text-lg leading-relaxed text-stone-800">{store.loadError}</p>
+              <button
+                type="button"
+                onClick={() => void store.reloadData()}
+                className="mt-5 w-full min-h-14 py-3.5 rounded-2xl bg-red-800 hover:bg-red-900 text-white font-bold text-xl shadow cursor-pointer transition"
+              >
+                Tải lại
+              </button>
+              {store.role === 'admin' && (
+                <button
+                  type="button"
+                  onClick={() => setBackupModalOpen(true)}
+                  className="mt-3 w-full min-h-12 py-3 rounded-2xl bg-white border-2 border-amber-400 text-red-900 font-bold text-base cursor-pointer transition"
+                >
+                  Mở sao lưu / nạp dữ liệu (Admin)
+                </button>
+              )}
+            </>
+          )}
+        </div>
+        {store.role === 'admin' && (
+          <AdminBackupModal
+            open={backupModalOpen}
+            members={store.members}
+            requests={store.requests}
+            supabaseNeedsSeed={store.supabaseNeedsSeed}
+            isSupabaseConfigured={store.isSupabaseConfigured}
+            editorName={store.editorName}
+            onEditorNameChange={store.setEditorName}
+            onSeedBundledToSupabase={store.seedBundledCsvToSupabase}
+            onCommitImport={(plan, label, ctx) =>
+              store.commitComparedChanges({
+                plan,
+                label,
+                source: 'import_csv',
+                confirmedBy: ctx.confirmedBy,
+                changedBy: ctx.changedBy,
+              })
+            }
+            fetchAllMemberChanges={store.fetchAllMemberChanges}
+            fetchChangesForMembers={store.fetchChangesForMembers}
+            fetchChangesSince={store.fetchChangesSince}
+            fetchFreshMembers={store.fetchFreshMembers}
+            getLastExportAt={store.getLastExportAt}
+            recordExport={store.recordExport}
+            prepareProposed={store.prepareProposedWithSpouseSync}
+            onCheckAdminPassword={store.checkAdminPassword}
+            onLogFinalExportReasons={(reasons) =>
+              store.logFinalExportReasons(reasons, store.editorName).then(() => undefined)
+            }
+            onClose={() => setBackupModalOpen(false)}
+          />
+        )}
         <LoginModal
           open={loginModalOpen}
           currentRole={store.role}
@@ -937,6 +1038,63 @@ export function App() {
           </div>
         )}
       </header>
+
+      {/* Thanh nút to, chữ lớn cho Thành viên (người cao tuổi dễ dùng):
+          4 việc chính, dùng lại đúng tính năng cây / tìm / giỗ / hướng dẫn. */}
+      {store.role === 'member' && (
+        <nav
+          aria-label="Việc chính"
+          className="px-3 py-2 bg-amber-50 border-b border-amber-200 shrink-0 z-20"
+        >
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 max-w-3xl mx-auto">
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('ORG_CHART');
+                setSimpleSearchOpen(false);
+                treeActions?.expandAll();
+              }}
+              className="min-h-14 px-3 py-3 rounded-2xl bg-red-800 hover:bg-red-900 text-white text-base sm:text-lg font-bold inline-flex items-center justify-center gap-2 shadow cursor-pointer transition"
+            >
+              <FolderTree className="w-6 h-6 shrink-0" />
+              Xem cây phả đồ
+            </button>
+            <button
+              type="button"
+              aria-expanded={simpleSearchOpen}
+              onClick={() => setSimpleSearchOpen((v) => !v)}
+              className="min-h-14 px-3 py-3 rounded-2xl bg-white hover:bg-amber-100 border-2 border-amber-400 text-red-900 text-base sm:text-lg font-bold inline-flex items-center justify-center gap-2 shadow-sm cursor-pointer transition"
+            >
+              <Search className="w-6 h-6 shrink-0" />
+              Tìm người
+            </button>
+            <button
+              type="button"
+              onClick={() => setLunarModalOpen(true)}
+              className="min-h-14 px-3 py-3 rounded-2xl bg-white hover:bg-amber-100 border-2 border-amber-400 text-red-900 text-base sm:text-lg font-bold inline-flex items-center justify-center gap-2 shadow-sm cursor-pointer transition"
+            >
+              <Calendar className="w-6 h-6 shrink-0" />
+              Ngày giỗ sắp tới
+            </button>
+            <button
+              type="button"
+              onClick={() => setGuideOpen(true)}
+              className="min-h-14 px-3 py-3 rounded-2xl bg-white hover:bg-amber-100 border-2 border-amber-400 text-red-900 text-base sm:text-lg font-bold inline-flex items-center gap-2 justify-center shadow-sm cursor-pointer transition"
+            >
+              <HelpCircle className="w-6 h-6 shrink-0" />
+              Hướng dẫn
+            </button>
+          </div>
+          {simpleSearchOpen && (
+            <div className="max-w-3xl mx-auto mt-2">
+              {renderSearchBox('simple', 'relative w-full')}
+              <p className="mt-1.5 text-base text-stone-600">
+                Gõ tên rồi bấm vào tên hiện ra để xem thẻ của người đó.
+              </p>
+            </div>
+          )}
+        </nav>
+      )}
 
       {/* Collapsible Filter Bar (for Guest, Member, Admin on Org Chart) */}
       {showFilterBar && activeTab === 'ORG_CHART' && (
