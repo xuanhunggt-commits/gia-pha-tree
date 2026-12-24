@@ -753,7 +753,7 @@ export const PwaInstallModal: React.FC<PwaInstallModalProps> = ({
         <div className="px-5 py-4 bg-gradient-to-r from-red-900 to-amber-900 text-white flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Smartphone className="w-5 h-5 text-amber-300" />
-            <h2 className="font-bold text-base">Cài Đặt Ứng Dụng Gia Phả Ra Màn Hình Chính</h2>
+            <h2 className="font-bold text-base">Cài như app ra màn hình chính</h2>
           </div>
           <button
             type="button"
@@ -764,7 +764,12 @@ export const PwaInstallModal: React.FC<PwaInstallModalProps> = ({
           </button>
         </div>
 
-        <div className="p-5 space-y-3.5 text-xs text-stone-700">
+        <div className="p-5 space-y-3.5 text-sm leading-relaxed text-stone-700">
+          <p>
+            Cài xong, màn hình điện thoại có biểu tượng <strong>Gia phả họ Nguyễn</strong>,
+            bấm vào là mở ngay như app. Mất mạng vẫn xem được bản gia phả gần nhất đã lưu
+            trên máy; có mạng app tự cập nhật bản mới.
+          </p>
           {canNativeInstall && (
             <button
               type="button"
@@ -772,18 +777,18 @@ export const PwaInstallModal: React.FC<PwaInstallModalProps> = ({
                 onTriggerNativeInstall();
                 onClose();
               }}
-              className="w-full py-3 rounded-xl bg-red-800 hover:bg-red-900 text-white font-bold text-sm cursor-pointer shadow"
+              className="w-full min-h-12 py-3 rounded-xl bg-red-800 hover:bg-red-900 text-white font-bold text-base cursor-pointer shadow"
             >
-              📲 Cài đặt ngay lên thiết bị này
+              📲 Cài ngay lên máy này
             </button>
           )}
 
           <div className="bg-white rounded-xl border border-stone-200 p-3.5 space-y-1.5">
             <div className="font-bold text-stone-900">🍎 Điện thoại iPhone / iPad (Safari):</div>
             <p>
-              1. Bấm nút <strong>Chia sẻ (Share ↑)</strong> ở thanh dưới cùng Safari.
+              1. Mở trang này bằng <strong>Safari</strong>, bấm nút <strong>Chia sẻ (↑)</strong> ở thanh dưới cùng.
               <br />
-              2. Cuộn xuống chọn <strong>"Thêm vào MH chính" (Add to Home Screen)</strong> → bấm{' '}
+              2. Cuộn xuống chọn <strong>"Thêm vào Màn hình chính"</strong> → bấm{' '}
               <strong>Thêm</strong>.
             </p>
           </div>
@@ -791,8 +796,9 @@ export const PwaInstallModal: React.FC<PwaInstallModalProps> = ({
           <div className="bg-white rounded-xl border border-stone-200 p-3.5 space-y-1.5">
             <div className="font-bold text-stone-900">🤖 Điện thoại Android (Chrome):</div>
             <p>
-              Bấm biểu tượng <strong>⋮ (3 chấm góc phải trên)</strong> → chọn{' '}
-              <strong>"Cài đặt ứng dụng"</strong> hoặc <strong>"Thêm vào màn hình chính"</strong>.
+              Bấm nút <strong>Cài ngay</strong> ở trên nếu có. Không có thì bấm biểu tượng{' '}
+              <strong>⋮ (3 chấm góc phải trên)</strong> → chọn <strong>"Cài đặt ứng dụng"</strong>{' '}
+              hoặc <strong>"Thêm vào màn hình chính"</strong>.
             </p>
           </div>
 
