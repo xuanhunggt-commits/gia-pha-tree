@@ -12,8 +12,6 @@ import {
   Minimize2,
   Scissors,
   Sparkles,
-  ZoomIn,
-  ZoomOut,
 } from 'lucide-react';
 import { Member } from '../../types/genealogy';
 import {
@@ -643,21 +641,6 @@ export const OrgChartCanvas: React.FC<OrgChartCanvasProps> = ({
     setStickyPathId(null);
   };
 
-  const zoomBy = (factor: number) => {
-    const el = containerRef.current;
-    const cx = (el?.clientWidth || viewportSize.width) / 2;
-    const cy = (el?.clientHeight || viewportSize.height) / 2;
-    setTransform((prev) => {
-      const nextScale = Math.min(2.2, Math.max(0.16, prev.scale * factor));
-      const worldX = (cx - prev.x) / prev.scale;
-      const worldY = (cy - prev.y) / prev.scale;
-      return {
-        scale: nextScale,
-        x: cx - worldX * nextScale,
-        y: cy - worldY * nextScale,
-      };
-    });
-  };
 
   // Double-click / double-tap: zoom in around the pointer
   const zoomAt = useCallback((clientX: number, clientY: number, factor: number) => {
@@ -814,44 +797,24 @@ export const OrgChartCanvas: React.FC<OrgChartCanvasProps> = ({
           cao tuổi: "Về Cụ Tổ" và "Vừa màn hình" bấm dễ trên điện thoại. */}
       <div
         data-no-pan="true"
-        className="absolute bottom-3 right-3 z-10 flex flex-wrap justify-end items-center gap-1.5 max-w-[calc(100vw-1.5rem)] bg-white/95 backdrop-blur border border-stone-300 rounded-2xl p-1.5 shadow-md"
+        className="absolute bottom-3 right-3 z-10 flex flex-wrap justify-end items-center gap-1 max-w-[calc(100vw-1.5rem)] bg-white/95 backdrop-blur border border-stone-300 rounded-xl p-1 shadow-md"
       >
         <button
           type="button"
-          onClick={() => zoomBy(1.18)}
-          className="zoom-btn rounded-lg hover:bg-stone-100 text-stone-700 cursor-pointer flex items-center justify-center"
-          title="Phóng to"
-        >
-          <ZoomIn className="w-6 h-6" />
-        </button>
-        <span className="text-sm font-semibold text-stone-600 px-1 min-w-[52px] text-center">
-          {Math.round(transform.scale * 100)}%
-        </span>
-        <button
-          type="button"
-          onClick={() => zoomBy(0.84)}
-          className="zoom-btn rounded-lg hover:bg-stone-100 text-stone-700 cursor-pointer flex items-center justify-center"
-          title="Thu nhỏ"
-        >
-          <ZoomOut className="w-6 h-6" />
-        </button>
-        <div className="w-full h-px sm:w-px sm:h-8 bg-stone-200" />
-        <button
-          type="button"
           onClick={() => centerOnRoot()}
-          className="min-h-12 px-3.5 py-2.5 rounded-xl bg-red-800 hover:bg-red-900 text-white text-base font-bold cursor-pointer inline-flex items-center justify-center gap-1.5 shadow"
+          className="min-h-8 px-2.5 py-1.5 rounded-lg bg-red-800 hover:bg-red-900 text-white text-sm font-bold cursor-pointer inline-flex items-center justify-center gap-1.5 shadow"
           title="Đưa khung nhìn về Cụ Tổ / gốc nhánh đang xem"
         >
-          <Crosshair className="w-6 h-6 shrink-0" />
+          <Crosshair className="w-4 h-4 shrink-0" />
           Về Cụ Tổ
         </button>
         <button
           type="button"
           onClick={fitEntireTree}
-          className="min-h-12 px-3.5 py-2.5 rounded-xl bg-white hover:bg-amber-50 border-2 border-amber-400 text-red-900 text-base font-bold cursor-pointer inline-flex items-center justify-center gap-1.5 shadow-sm"
+          className="min-h-8 px-2.5 py-1.5 rounded-lg bg-white hover:bg-amber-50 border-2 border-amber-400 text-red-900 text-sm font-bold cursor-pointer inline-flex items-center justify-center gap-1.5 shadow-sm"
           title="Thu cây vừa toàn màn hình"
         >
-          <Maximize2 className="w-6 h-6 shrink-0" />
+          <Maximize2 className="w-4 h-4 shrink-0" />
           Vừa màn hình
         </button>
       </div>
