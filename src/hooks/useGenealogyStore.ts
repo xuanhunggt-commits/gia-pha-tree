@@ -69,6 +69,43 @@ const LS_MEMBERS_KEY = 'gia_pha_mau_members_v3';
 const LS_REQUESTS_KEY = 'gia_pha_mau_requests_v3';
 const LS_SETTINGS_KEY = 'gia_pha_mau_settings_v2';
 const LS_ROLE_KEY = 'gia_pha_mau_role_v1';
+// Bản gia phả thật gần nhất đã tải thành công trên máy này (xem offline).
+// Chỉ ghi khi đã đăng nhập và tải được dữ liệu thật; đăng xuất là xoá.
+const LS_OFFLINE_MEMBERS_KEY = 'gia_pha_offline_members_v1';
+
+function saveOfflineMembers(members: Member[]) {
+  try {
+    localStorage.setItem(
+      LS_OFFLINE_MEMBERS_KEY,
+      JSON.stringify({ savedAt: new Date().toISOString(), members }),
+    );
+  } catch {
+    /* hết chỗ lưu thì bỏ qua, online vẫn chạy bình thường */
+  }
+}
+
+function loadOfflineMembers(): { savedAt: string; members: Member[] } | null {
+  try {
+    const raw = localStorage.getItem(LS_OFFLINE_MEMBERS_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed?.members) || parsed.members.length === 0) return null;
+    return {
+      savedAt: typeof parsed.savedAt === 'string' ? parsed.savedAt : '',
+      members: parsed.members.map(normalizeMemberRow),
+    };
+  } catch {
+    return null;
+  }
+}
+
+function clearOfflineMembers() {
+  try {
+    localStorage.removeItem(LS_OFFLINE_MEMBERS_KEY);
+  } catch {
+    /* ignore */
+  }
+}
 
 const DEFAULT_SETTINGS: AppSettings = {
   id: 'default',
@@ -381,6 +418,10 @@ export function useGenealogyStore() {
   // Lỗi tải dữ liệu thật từ Supabase (mạng/RLS/bảng trống): giao diện hiện
   // thông báo thân thiện + nút "Tải lại" to, không hiện họ Mẫu thay thế.
   const [loadError, setLoadError] = useState<string | null>(null);
+  // Đang hiện bản lưu trên máy vì chưa tải được dữ liệu mới (mất mạng):
+  // giao diện hiện dải thông báo rõ ràng, có mạng tải lại là hết.
+  const [offlineData, setOfflineData] = useState<boolean>(false);
+  const [offlineSavedAt, setOfflineSavedAt] = useState<string>('');
   // Bản Nâng cấp: ảnh/ghi âm (member_media) + ký ức/lời kể (member_stories).
   // `*Available` = bảng đã tồn tại trên Supabase; chưa chạy migration thì false
   // và giao diện ẩn các mục nâng cấp, app chạy như cũ.
@@ -428,6 +469,13 @@ export function useGenealogyStore() {
   useEffect(() => {
     membersRef.current = members;
   }, [members]);
+  // Giữ bản offline luôn là bản thật mới nhất trên máy này (chỉ khi đã
+  // đăng nhập; bản đang hiện do fallback offline thì không ghi đè mốc lưu).
+  useEffect(() => {
+    if (!isSupabaseConfigured || offlineData) return;
+    if (role !== 'admin' && role !== 'member') return;
+    if (members.length > 0) saveOfflineMembers(members);
+  }, [members, role, offlineData]);
   useEffect(() => {
     requestsRef.current = requests;
   }, [requests]);
@@ -500,6 +548,29 @@ export function useGenealogyStore() {
   // Nạp dữ liệu thật từ Supabase. Chạy khi có phiên đăng nhập (kể cả vừa
   // đăng nhập xong, không cần tải lại trang) và khi bấm nút "Tải lại".
   // Không bao giờ thay bằng họ Mẫu đóng gói sẵn khi lỗi/bảng trống.
+  // Không tải được dữ liệu mới: hiện bản thật gần nhất đã lưu trên máy
+  // (nếu có) kèm thông báo offline; không có bản lưu mới báo lỗi Tải lại.
+  // Không bao giờ hiện họ Mẫu.
+  const showOfflineFallback = useCallback(() => {
+    if (membersRef.current.length > 0) {
+      setOfflineData(true);
+      showToast('Chưa tải được dữ liệu mới, đang hiện bản lưu trên máy.', 'error');
+      return;
+    }
+    const cached = loadOfflineMembers();
+    if (cached) {
+      setMembers(cached.members);
+      setOfflineSavedAt(cached.savedAt);
+      setOfflineData(true);
+      setLoadError(null);
+    } else {
+      setMembers([]);
+      setLoadError(
+        'Chưa tải được gia phả. Bác kiểm tra lại mạng rồi bấm nút Tải lại giúp cháu ạ.',
+      );
+    }
+  }, [showToast]);
+
   const loadInitial = useCallback(async () => {
     if (!isSupabaseConfigured || !supabase) return;
     const seq = ++loadSeqRef.current;
@@ -511,7 +582,9 @@ export function useGenealogyStore() {
       const { data: sessionData } = await supabase.auth.getSession();
       if (!alive()) return;
       if (!sessionData.session) {
+        clearOfflineMembers();
         setMembers([]);
+        setOfflineData(false);
         setLoadError(null);
         return;
       }
@@ -527,22 +600,21 @@ export function useGenealogyStore() {
         setRealtimeStatus('error');
         // Đã có dữ liệu thật trên màn hình thì giữ nguyên, chỉ báo lỗi
         // khi chưa có gì để hiện (không thay bằng họ Mẫu).
-        if (membersRef.current.length === 0) {
-          setMembers([]);
-          setLoadError(
-            'Chưa tải được gia phả. Bác kiểm tra lại mạng rồi bấm nút Tải lại giúp cháu ạ.',
-          );
-        } else {
-          showToast('Chưa tải lại được dữ liệu mới, vẫn đang hiện bản đang xem.', 'error');
-        }
+        showOfflineFallback();
       } else if (membersRes.data && membersRes.data.length > 0) {
-        setMembers(membersRes.data.map(normalizeMemberRow));
+        const fresh = membersRes.data.map(normalizeMemberRow);
+        setMembers(fresh);
+        saveOfflineMembers(fresh);
+        setOfflineData(false);
+        setOfflineSavedAt('');
         setSupabaseNeedsSeed(false);
         setLoadError(null);
       } else {
         // Bảng trống trên máy chủ: để trống + báo rõ, Admin vẫn nạp
         // dữ liệu được qua hộp Sao lưu (supabaseNeedsSeed).
+        clearOfflineMembers();
         setMembers([]);
+        setOfflineData(false);
         setSupabaseNeedsSeed(true);
         setLoadError(
           'Chưa có dữ liệu gia phả trên máy chủ. Bác bấm Tải lại, nếu vẫn vậy nhờ quản trị kiểm tra giúp ạ.',
@@ -651,19 +723,12 @@ export function useGenealogyStore() {
       if (alive()) {
         console.error('Supabase load error:', err);
         setRealtimeStatus('error');
-        if (membersRef.current.length === 0) {
-          setMembers([]);
-          setLoadError(
-            'Chưa tải được gia phả. Bác kiểm tra lại mạng rồi bấm nút Tải lại giúp cháu ạ.',
-          );
-        } else {
-          showToast('Chưa tải lại được dữ liệu mới, vẫn đang hiện bản đang xem.', 'error');
-        }
+        showOfflineFallback();
       }
     } finally {
       if (alive()) setLoading(false);
     }
-  }, [showToast]);
+  }, [showOfflineFallback]);
 
   // Lệnh 004: quyền lấy từ phiên Supabase Auth (app_metadata.role).
   // Phiên mới xuất hiện/đổi người -> nạp lại dữ liệu thật ngay, không cần
@@ -687,7 +752,9 @@ export function useGenealogyStore() {
         void loadInitial();
       } else {
         loadSeqRef.current += 1;
+        clearOfflineMembers();
         setMembers([]);
+        setOfflineData(false);
         setLoadError(null);
         setLoading(false);
       }
@@ -708,6 +775,7 @@ export function useGenealogyStore() {
           const incoming = normalizeMemberRow(payload.new);
           setSupabaseNeedsSeed(false);
           setLoadError(null);
+          setOfflineData(false);
           setMembers((prev) => {
             const idx = prev.findIndex((m) => m.id === incoming.id);
             if (idx === -1) return [...prev, incoming];
@@ -1638,6 +1706,8 @@ export function useGenealogyStore() {
   );
 
   const logout = useCallback(async () => {
+    clearOfflineMembers();
+    setOfflineData(false);
     if (supabase) await supabase.auth.signOut();
     setRole('guest');
     showToast('Đã đăng xuất, phả đồ đã khóa lại.', 'info');
@@ -3035,6 +3105,8 @@ export function useGenealogyStore() {
     setEditTabUnlocked,
     loading,
     loadError,
+    offlineData,
+    offlineSavedAt,
     reloadData: loadInitial,
     realtimeStatus,
     isSupabaseConfigured,
