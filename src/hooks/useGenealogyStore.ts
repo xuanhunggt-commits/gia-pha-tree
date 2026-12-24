@@ -339,8 +339,11 @@ export function useGenealogyStore() {
       } catch {
         // fallback to bundled CSV
       }
+      return bundledMembers;
     }
-    return bundledMembers;
+    // Có Supabase: không bao giờ hiện họ Mẫu đóng gói sẵn. Chưa tải xong
+    // thì để trống + màn hình "Đang tải gia phả…" (anh Hùng chốt 24/12/2026).
+    return [];
   });
 
   const [requests, setRequests] = useState<PendingRequest[]>(() => {
@@ -375,6 +378,9 @@ export function useGenealogyStore() {
     isSupabaseConfigured ? 'connecting' : 'local'
   );
   const [supabaseNeedsSeed, setSupabaseNeedsSeed] = useState<boolean>(false);
+  // Lỗi tải dữ liệu thật từ Supabase (mạng/RLS/bảng trống): giao diện hiện
+  // thông báo thân thiện + nút "Tải lại" to, không hiện họ Mẫu thay thế.
+  const [loadError, setLoadError] = useState<string | null>(null);
   // Bản Nâng cấp: ảnh/ghi âm (member_media) + ký ức/lời kể (member_stories).
   // `*Available` = bảng đã tồn tại trên Supabase; chưa chạy migration thì false
   // và giao diện ẩn các mục nâng cấp, app chạy như cũ.
@@ -406,6 +412,14 @@ export function useGenealogyStore() {
   const changeLogToastShownRef = useRef(false);
 
   const broadcastRef = useRef<BroadcastChannel | null>(null);
+  // Kênh realtime phụ (media/stories/xác nhận): chỉ đăng ký một lần dù
+  // loadInitial chạy lại sau đăng nhập / bấm Tải lại.
+  const upgradeChannelRef = useRef<ReturnType<NonNullable<typeof supabase>['channel']> | null>(null);
+  // Số thứ tự lượt tải: lượt cũ về muộn không ghi đè lượt mới.
+  const loadSeqRef = useRef(0);
+  // Phiên đăng nhập đã nạp dữ liệu (user id + vai trò): đổi phiên mới nạp
+  // lại, làm mới token (TOKEN_REFRESHED) thì không nạp lại.
+  const authIdentityRef = useRef<string | null>(null);
   // Bản sao mới nhất cho các callback xác nhận (tránh closure cũ khi vừa
   // gửi đề xuất/lượt Đúng xong phải tính lại trạng thái ngay).
   const membersRef = useRef<Member[]>([]);
@@ -447,19 +461,6 @@ export function useGenealogyStore() {
   }, []);
 
 
-  // Lệnh 004: quyền lấy từ phiên Supabase Auth (app_metadata.role).
-  useEffect(() => {
-    if (!supabase) return;
-    const applySession = (session: { user?: { app_metadata?: Record<string, unknown> } } | null) => {
-      const r = session?.user?.app_metadata?.role;
-      setRoleState(r === 'admin' || r === 'member' ? r : 'guest');
-      if (r !== 'admin') setEditTabUnlocked(false);
-    };
-    supabase.auth.getSession().then(({ data }) => applySession(data.session));
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => applySession(session));
-    return () => sub.subscription.unsubscribe();
-  }, []);
-
   // Local persistence + cross-tab sync when running without Supabase .env
   const persistLocal = useCallback(
     (nextMembers?: Member[], nextRequests?: PendingRequest[], nextSettings?: AppSettings) => {
@@ -496,148 +497,209 @@ export function useGenealogyStore() {
     return () => ch.close();
   }, []);
 
-  // Supabase Initial Fetch + Real-time Subscriptions
-  useEffect(() => {
+  // Nạp dữ liệu thật từ Supabase. Chạy khi có phiên đăng nhập (kể cả vừa
+  // đăng nhập xong, không cần tải lại trang) và khi bấm nút "Tải lại".
+  // Không bao giờ thay bằng họ Mẫu đóng gói sẵn khi lỗi/bảng trống.
+  const loadInitial = useCallback(async () => {
     if (!isSupabaseConfigured || !supabase) return;
+    const seq = ++loadSeqRef.current;
+    const alive = () => loadSeqRef.current === seq;
+    setLoading(true);
+    try {
+      // Chưa đăng nhập thì máy chủ không cho đọc (RLS): để trống, chờ
+      // đăng nhập xong auth effect bên dưới sẽ gọi nạp lại.
+      const { data: sessionData } = await supabase.auth.getSession();
+      if (!alive()) return;
+      if (!sessionData.session) {
+        setMembers([]);
+        setLoadError(null);
+        return;
+      }
+      const [membersRes, reqsRes, settingsRes] = await Promise.all([
+        supabase.from('members').select('*').order('doi', { ascending: true }).limit(5000),
+        supabase.from('pending_requests').select('*').order('ts', { ascending: true }).limit(2000),
+        supabase.from('app_settings').select('*').eq('id', 'default').maybeSingle(),
+      ]);
+      if (!alive()) return;
 
-    let cancelled = false;
-    let upgradeChannel: ReturnType<typeof supabase.channel> | null = null;
-
-    async function loadInitial() {
-      if (!supabase) return;
-      setLoading(true);
-      try {
-        const [membersRes, reqsRes, settingsRes] = await Promise.all([
-          supabase.from('members').select('*').order('doi', { ascending: true }).limit(5000),
-          supabase.from('pending_requests').select('*').order('ts', { ascending: true }).limit(2000),
-          supabase.from('app_settings').select('*').eq('id', 'default').maybeSingle(),
-        ]);
-        if (cancelled) return;
-
-        if (membersRes.error) {
-          console.error('Supabase members fetch error:', membersRes.error);
-          setRealtimeStatus('error');
-          showToast(
-            `Lỗi tải bảng members trên Supabase: ${membersRes.error.message}. Đang hiển thị dữ liệu CSV gốc.`,
-            'error'
+      if (membersRes.error) {
+        console.error('Supabase members fetch error:', membersRes.error);
+        setRealtimeStatus('error');
+        // Đã có dữ liệu thật trên màn hình thì giữ nguyên, chỉ báo lỗi
+        // khi chưa có gì để hiện (không thay bằng họ Mẫu).
+        if (membersRef.current.length === 0) {
+          setMembers([]);
+          setLoadError(
+            'Chưa tải được gia phả. Bác kiểm tra lại mạng rồi bấm nút Tải lại giúp cháu ạ.',
           );
-        } else if (membersRes.data && membersRes.data.length > 0) {
-          setMembers(membersRes.data.map(normalizeMemberRow));
-          setSupabaseNeedsSeed(false);
         } else {
-          // Table exists on Supabase but hasn't been seeded yet
-          setMembers(bundledMembers);
-          setSupabaseNeedsSeed(true);
+          showToast('Chưa tải lại được dữ liệu mới, vẫn đang hiện bản đang xem.', 'error');
         }
+      } else if (membersRes.data && membersRes.data.length > 0) {
+        setMembers(membersRes.data.map(normalizeMemberRow));
+        setSupabaseNeedsSeed(false);
+        setLoadError(null);
+      } else {
+        // Bảng trống trên máy chủ: để trống + báo rõ, Admin vẫn nạp
+        // dữ liệu được qua hộp Sao lưu (supabaseNeedsSeed).
+        setMembers([]);
+        setSupabaseNeedsSeed(true);
+        setLoadError(
+          'Chưa có dữ liệu gia phả trên máy chủ. Bác bấm Tải lại, nếu vẫn vậy nhờ quản trị kiểm tra giúp ạ.',
+        );
+      }
 
-        if (!reqsRes.error && reqsRes.data) {
-          setRequests((reqsRes.data as PendingRequest[]).map(normalizePendingRequest));
-        }
+      if (!reqsRes.error && reqsRes.data) {
+        setRequests((reqsRes.data as PendingRequest[]).map(normalizePendingRequest));
+      }
 
-        if (!settingsRes.error && settingsRes.data) {
-          setSettings(normalizeSettings(settingsRes.data));
-        }
+      if (!settingsRes.error && settingsRes.data) {
+        setSettings(normalizeSettings(settingsRes.data));
+      }
 
-        // Bản Nâng cấp: tải media/stories riêng — bảng chưa tồn tại (chưa chạy
-        // migration) thì chỉ tắt tính năng nâng cấp, không báo lỗi, không chặn app.
-        const [mediaRes, storiesRes, confirmationsRes] = await Promise.all([
-          supabase.from('member_media').select('*').order('created_at', { ascending: true }).limit(5000),
-          supabase.from('member_stories').select('*').order('created_at', { ascending: true }).limit(5000),
-          // Mục 4: bảng member_confirmations — chưa chạy migration thì lỗi
-          // ở đây chỉ tắt luồng xác nhận, app chính chạy như cũ.
-          supabase.from('member_confirmations').select('*').order('created_at', { ascending: true }).limit(10000),
-        ]);
-        if (!cancelled && !confirmationsRes.error && confirmationsRes.data) {
-          setConfirmations(confirmationsRes.data.map(normalizeConfirmationRow));
-          // Kích hoạt đầy đủ cần cả cột xac_nhan trên members (kiểm tra trên
-          // hàng thật đã tải; bảng trống thì coi như đã có theo bảng lượt).
-          const firstRow: any = membersRes.data?.[0];
-          setConfirmationAvailable(!firstRow || 'xac_nhan' in firstRow);
-        }
-        if (cancelled) return;
+      // Bản Nâng cấp: tải media/stories riêng — bảng chưa tồn tại (chưa chạy
+      // migration) thì chỉ tắt tính năng nâng cấp, không báo lỗi, không chặn app.
+      const [mediaRes, storiesRes, confirmationsRes] = await Promise.all([
+        supabase.from('member_media').select('*').order('created_at', { ascending: true }).limit(5000),
+        supabase.from('member_stories').select('*').order('created_at', { ascending: true }).limit(5000),
+        // Mục 4: bảng member_confirmations — chưa chạy migration thì lỗi
+        // ở đây chỉ tắt luồng xác nhận, app chính chạy như cũ.
+        supabase.from('member_confirmations').select('*').order('created_at', { ascending: true }).limit(10000),
+      ]);
+      if (alive() && !confirmationsRes.error && confirmationsRes.data) {
+        setConfirmations(confirmationsRes.data.map(normalizeConfirmationRow));
+        // Kích hoạt đầy đủ cần cả cột xac_nhan trên members (kiểm tra trên
+        // hàng thật đã tải; bảng trống thì coi như đã có theo bảng lượt).
+        const firstRow: any = membersRes.data?.[0];
+        setConfirmationAvailable(!firstRow || 'xac_nhan' in firstRow);
+      }
+      if (!alive()) return;
+      if (!mediaRes.error && mediaRes.data) {
+        setMedia(await resolveMediaUrls(mediaRes.data.map(normalizeMediaRow)));
+        setMediaAvailable(true);
+      }
+      if (!storiesRes.error && storiesRes.data) {
+        setStories(await Promise.all(storiesRes.data.map(normalizeStoryRow).map(async (r) => ({ ...r, audio_url: r.audio_url ? await signedMediaUrl(r.audio_url) : r.audio_url }))));
+        setStoriesAvailable(true);
+      }
+      // Chỉ đăng ký realtime cho bảng đã tồn tại, trên kênh riêng để lỗi của
+      // kênh nâng cấp không làm kênh chính báo "mất kết nối".
+      if (
+        !upgradeChannelRef.current &&
+        ((!mediaRes.error && mediaRes.data) ||
+          (!storiesRes.error && storiesRes.data) ||
+          (!confirmationsRes.error && confirmationsRes.data))
+      ) {
+        const upChannel = supabase.channel('gia-pha-mau-nang-cap');
         if (!mediaRes.error && mediaRes.data) {
-          setMedia(await resolveMediaUrls(mediaRes.data.map(normalizeMediaRow)));
-          setMediaAvailable(true);
+          upChannel.on(
+            'postgres_changes',
+            { event: '*', schema: 'public', table: 'member_media' },
+            (payload) => {
+              if (payload.eventType === 'INSERT' || payload.eventType === 'UPDATE') {
+                const incoming = normalizeMediaRow(payload.new);
+                void resolveMediaUrls([incoming]).then(([resolved]) => {
+                setMedia((prev) => {
+                  const idx = prev.findIndex((x) => x.id === incoming.id);
+                  return idx === -1 ? [...prev, resolved] : prev.map((x, i) => (i === idx ? resolved : x));
+                });
+                });
+              } else if (payload.eventType === 'DELETE') {
+                const oldId = (payload.old as any)?.id;
+                if (oldId) setMedia((prev) => prev.filter((x) => x.id !== oldId));
+              }
+            },
+          );
         }
         if (!storiesRes.error && storiesRes.data) {
-          setStories(await Promise.all(storiesRes.data.map(normalizeStoryRow).map(async (r) => ({ ...r, audio_url: r.audio_url ? await signedMediaUrl(r.audio_url) : r.audio_url }))));
-          setStoriesAvailable(true);
-        }
-        // Chỉ đăng ký realtime cho bảng đã tồn tại, trên kênh riêng để lỗi của
-        // kênh nâng cấp không làm kênh chính báo "mất kết nối".
-        if (
-          (!mediaRes.error && mediaRes.data) ||
-          (!storiesRes.error && storiesRes.data) ||
-          (!confirmationsRes.error && confirmationsRes.data)
-        ) {
-          const upChannel = supabase.channel('gia-pha-mau-nang-cap');
-          if (!mediaRes.error && mediaRes.data) {
-            upChannel.on(
-              'postgres_changes',
-              { event: '*', schema: 'public', table: 'member_media' },
-              (payload) => {
-                if (payload.eventType === 'INSERT' || payload.eventType === 'UPDATE') {
-                  const incoming = normalizeMediaRow(payload.new);
-                  void resolveMediaUrls([incoming]).then(([resolved]) => {
-                  setMedia((prev) => {
+          upChannel.on(
+            'postgres_changes',
+            { event: '*', schema: 'public', table: 'member_stories' },
+            (payload) => {
+              if (payload.eventType === 'INSERT' || payload.eventType === 'UPDATE') {
+                const incoming = normalizeStoryRow(payload.new);
+                void signedMediaUrl(incoming.audio_url).then((signed) => {
+                  const resolved = { ...incoming, audio_url: signed };
+                  setStories((prev) => {
                     const idx = prev.findIndex((x) => x.id === incoming.id);
                     return idx === -1 ? [...prev, resolved] : prev.map((x, i) => (i === idx ? resolved : x));
                   });
-                  });
-                } else if (payload.eventType === 'DELETE') {
-                  const oldId = (payload.old as any)?.id;
-                  if (oldId) setMedia((prev) => prev.filter((x) => x.id !== oldId));
-                }
-              },
-            );
-          }
-          if (!storiesRes.error && storiesRes.data) {
-            upChannel.on(
-              'postgres_changes',
-              { event: '*', schema: 'public', table: 'member_stories' },
-              (payload) => {
-                if (payload.eventType === 'INSERT' || payload.eventType === 'UPDATE') {
-                  const incoming = normalizeStoryRow(payload.new);
-                  void signedMediaUrl(incoming.audio_url).then((signed) => {
-                    const resolved = { ...incoming, audio_url: signed };
-                    setStories((prev) => {
-                      const idx = prev.findIndex((x) => x.id === incoming.id);
-                      return idx === -1 ? [...prev, resolved] : prev.map((x, i) => (i === idx ? resolved : x));
-                    });
-                  });
-                } else if (payload.eventType === 'DELETE') {
-                  const oldId = (payload.old as any)?.id;
-                  if (oldId) setStories((prev) => prev.filter((x) => x.id !== oldId));
-                }
-              },
-            );
-          }
-          if (!confirmationsRes.error && confirmationsRes.data) {
-            upChannel.on(
-              'postgres_changes',
-              { event: 'INSERT', schema: 'public', table: 'member_confirmations' },
-              (payload) => {
-                const incoming = normalizeConfirmationRow(payload.new);
-                setConfirmations((prev) =>
-                  prev.some((x) => x.id === incoming.id) ? prev : [...prev, incoming],
-                );
-              },
-            );
-          }
-          upChannel.subscribe();
-          upgradeChannel = upChannel;
+                });
+              } else if (payload.eventType === 'DELETE') {
+                const oldId = (payload.old as any)?.id;
+                if (oldId) setStories((prev) => prev.filter((x) => x.id !== oldId));
+              }
+            },
+          );
         }
-      } catch (err: any) {
-        if (!cancelled) {
-          setRealtimeStatus('error');
-          showToast(`Không kết nối được Supabase: ${err?.message || 'Lỗi mạng'}`, 'error');
+        if (!confirmationsRes.error && confirmationsRes.data) {
+          upChannel.on(
+            'postgres_changes',
+            { event: 'INSERT', schema: 'public', table: 'member_confirmations' },
+            (payload) => {
+              const incoming = normalizeConfirmationRow(payload.new);
+              setConfirmations((prev) =>
+                prev.some((x) => x.id === incoming.id) ? prev : [...prev, incoming],
+              );
+            },
+          );
         }
-      } finally {
-        if (!cancelled) setLoading(false);
+        upChannel.subscribe();
+        upgradeChannelRef.current = upChannel;
       }
+    } catch (err: any) {
+      if (alive()) {
+        console.error('Supabase load error:', err);
+        setRealtimeStatus('error');
+        if (membersRef.current.length === 0) {
+          setMembers([]);
+          setLoadError(
+            'Chưa tải được gia phả. Bác kiểm tra lại mạng rồi bấm nút Tải lại giúp cháu ạ.',
+          );
+        } else {
+          showToast('Chưa tải lại được dữ liệu mới, vẫn đang hiện bản đang xem.', 'error');
+        }
+      }
+    } finally {
+      if (alive()) setLoading(false);
     }
+  }, [showToast]);
 
-    loadInitial();
+  // Lệnh 004: quyền lấy từ phiên Supabase Auth (app_metadata.role).
+  // Phiên mới xuất hiện/đổi người -> nạp lại dữ liệu thật ngay, không cần
+  // tải lại trang (trước đây đăng nhập xong vẫn hiện họ Mẫu nạp lúc chưa
+  // đăng nhập). Đăng xuất -> xoá dữ liệu khỏi màn hình.
+  useEffect(() => {
+    if (!supabase) return;
+    const applySession = (
+      session: { user?: { id?: string; app_metadata?: Record<string, unknown> } } | null,
+    ) => {
+      const r = session?.user?.app_metadata?.role;
+      setRoleState(r === 'admin' || r === 'member' ? r : 'guest');
+      if (r !== 'admin') setEditTabUnlocked(false);
+      const identity = session?.user?.id ? `${session.user.id}:${String(r ?? '')}` : null;
+      if (identity === authIdentityRef.current) {
+        if (!identity) setLoading(false);
+        return;
+      }
+      authIdentityRef.current = identity;
+      if (identity) {
+        void loadInitial();
+      } else {
+        loadSeqRef.current += 1;
+        setMembers([]);
+        setLoadError(null);
+        setLoading(false);
+      }
+    };
+    supabase.auth.getSession().then(({ data }) => applySession(data.session));
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => applySession(session));
+    return () => sub.subscription.unsubscribe();
+  }, [loadInitial]);
+
+  // Real-time Subscriptions (đăng ký một lần)
+  useEffect(() => {
+    if (!isSupabaseConfigured || !supabase) return;
 
     const channel = supabase
       .channel('gia-pha-mau-realtime')
@@ -645,6 +707,7 @@ export function useGenealogyStore() {
         if (payload.eventType === 'INSERT' || payload.eventType === 'UPDATE') {
           const incoming = normalizeMemberRow(payload.new);
           setSupabaseNeedsSeed(false);
+          setLoadError(null);
           setMembers((prev) => {
             const idx = prev.findIndex((m) => m.id === incoming.id);
             if (idx === -1) return [...prev, incoming];
@@ -693,11 +756,13 @@ export function useGenealogyStore() {
 
     const sb = supabase;
     return () => {
-      cancelled = true;
       sb.removeChannel(channel);
-      if (upgradeChannel) sb.removeChannel(upgradeChannel);
+      if (upgradeChannelRef.current) {
+        sb.removeChannel(upgradeChannelRef.current);
+        upgradeChannelRef.current = null;
+      }
     };
-  }, [bundledMembers, showToast]);
+  }, []);
 
   const pushUndo = useCallback((label: string, snapshot: Member[]) => {
     setUndoStack((prev) => [
@@ -1487,6 +1552,8 @@ export function useGenealogyStore() {
       true,
       buildContext({ source: 'import_csv', confirmedBy: 'CSV gốc đóng gói trong app' }),
     );
+    setSupabaseNeedsSeed(false);
+    setLoadError(null);
     showToast(`Đã nạp thành công ${bundledMembers.length} thành viên lên Supabase!`, 'success');
   }, [buildContext, bundledMembers, showToast, upsertMembersBatch]);
 
@@ -2967,6 +3034,8 @@ export function useGenealogyStore() {
     editTabUnlocked,
     setEditTabUnlocked,
     loading,
+    loadError,
+    reloadData: loadInitial,
     realtimeStatus,
     isSupabaseConfigured,
     supabaseNeedsSeed,
