@@ -103,13 +103,11 @@ export const OrgChartCanvas: React.FC<OrgChartCanvasProps> = ({
     [members]
   );
 
-  // Default open Đời 1 -> Đời 4, collapse from Đời 5 downwards
-  const [collapsedIds, setCollapsedIds] = useState<Set<string>>(() =>
-    getDefaultCollapsedIds(members, 1)
-  );
+  // Mặc định mở hết các đời (anh Hùng chốt 24/12/2026)
+  const [collapsedIds, setCollapsedIds] = useState<Set<string>>(() => new Set());
   // Thao tác mở/thu vừa bấm (highlight nút) + cờ căn lại khung nhìn sau khi
   // layout mới tính xong (tránh căn theo layout cũ trong closure).
-  const [displayMode, setDisplayMode] = useState<TreeDisplayMode>('default');
+  const [displayMode, setDisplayMode] = useState<TreeDisplayMode>('all');
   // Chỉ hiển thị một đời (null = xem cây bình thường).
   const [singleDoi, setSingleDoi] = useState<number | null>(null);
   // Đọc singleDoi trong effect focusRequest qua ref (lệnh 020): không để
@@ -130,11 +128,10 @@ export const OrgChartCanvas: React.FC<OrgChartCanvasProps> = ({
 
   // Re-initialize default collapse if focusedRootId changes
   useEffect(() => {
-    const baseDoi = focusedRootMember ? focusedRootMember.doi : 1;
-    setDisplayMode('default');
+    setDisplayMode('all');
     setSingleDoi(null);
     pendingCenterRef.current = true;
-    setCollapsedIds(getDefaultCollapsedIds(members, baseDoi));
+    setCollapsedIds(new Set());
   }, [focusedRootId]); // intentionally only when focusedRootId changes
 
   const avatarIds = useMemo(
@@ -176,7 +173,7 @@ export const OrgChartCanvas: React.FC<OrgChartCanvasProps> = ({
   const scaleClass = (vw: number) => (vw < 640 ? 'phone' : vw < 1024 ? 'tablet' : 'pc');
   const savedScale = (vw: number): number | null => {
     try {
-      const v = Number(localStorage.getItem(`gia_pha_tree_scale_${scaleClass(vw)}`));
+      const v = Number(localStorage.getItem(`gia_pha_tree_scale_v2_${scaleClass(vw)}`));
       return v >= 0.16 && v <= 2.2 ? v : null;
     } catch { return null; }
   };
@@ -240,7 +237,7 @@ export const OrgChartCanvas: React.FC<OrgChartCanvasProps> = ({
 
       // Center horizontally on the root card (first card) at comfortable top offset
       const rootCard = customLayout.cards[0];
-      const targetScale = savedScale(vw) ?? (vw < 640 ? 0.9 : 1.0);
+      const targetScale = savedScale(vw) ?? (vw < 640 ? 0.72 : 1.0);
       const rootCenterX = rootCard.x + rootCard.width / 2;
       const nextX = vw / 2 - rootCenterX * targetScale;
       const nextY = 76; // below the 64px heritage header strip
@@ -351,7 +348,7 @@ export const OrgChartCanvas: React.FC<OrgChartCanvasProps> = ({
     const t = setTimeout(() => {
       try {
         localStorage.setItem(
-          `gia_pha_tree_scale_${scaleClass(viewportSize.width)}`,
+          `gia_pha_tree_scale_v2_${scaleClass(viewportSize.width)}`,
           String(transform.scale),
         );
       } catch { /* ignore */ }
