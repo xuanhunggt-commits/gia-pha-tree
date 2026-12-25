@@ -8,32 +8,32 @@ import { CalendarDays, Flame, X } from 'lucide-react';
  */
 const LICH_GIO: { ngay: string; ten: string; lon?: boolean }[] = [
   { ngay: '25/1', ten: 'Cụ Nguyễn Hữu Dong' },
-  { ngay: '10/3', ten: 'Cụ Nguyễn Thị Suối' },
+  { ngay: '10/3', ten: 'Cụ Nguyễn Thị Suối (vợ cụ Nguyễn Hữu Đản)' },
   { ngay: '13/3', ten: 'Tổ Đông Tài Trí Cẩn', lon: true },
-  { ngay: '25/3', ten: 'Bà Nếp' },
+  { ngay: '25/3', ten: 'Cụ Nguyễn Thị Nếp (vợ cụ Nguyễn Xuân Bàng)' },
   { ngay: '28/3', ten: 'Bà Thặng' },
   { ngay: '4/4', ten: 'Bà Thắm, bà Tơn' },
-  { ngay: '6/5', ten: 'Bà Ôn' },
-  { ngay: '13/5', ten: 'Ông Viêm' },
+  { ngay: '6/5', ten: 'Cụ Mai Thị Ôn (vợ cụ Nguyễn Hữu Dong)' },
+  { ngay: '13/5', ten: 'Cụ Nguyễn Xuân Viêm' },
   { ngay: '15/5', ten: 'Bà Cô Tổ', lon: true },
-  { ngay: '24/5', ten: 'Ông Hợp' },
+  { ngay: '24/5', ten: 'Cụ Nguyễn Xuân Hợp' },
   { ngay: '5/6', ten: 'Bà Chản' },
-  { ngay: '20/6', ten: 'Bà Tiệp' },
-  { ngay: '22/6', ten: 'Bà Quang' },
-  { ngay: '14/7', ten: 'Ông Nguyễn Xuân Chản' },
-  { ngay: '16/7', ten: 'Ông Chiếu' },
+  { ngay: '20/6', ten: 'Cụ Phạm Thị Tiệp (vợ cụ Nguyễn Hữu Thổ)' },
+  { ngay: '22/6', ten: 'Cụ Mai Thị Quang (vợ cụ Nguyễn Xuân Khôi)' },
+  { ngay: '14/7', ten: 'Cụ Nguyễn Xuân Chản' },
+  { ngay: '16/7', ten: 'Cụ Nguyễn Xuân Chiếu' },
   { ngay: '27/7', ten: 'Bà Hạ' },
   { ngay: '29/7', ten: 'Bà Bàn' },
   { ngay: '20/8', ten: 'Cụ Nguyễn Xuân Khôi' },
   { ngay: '12/9', ten: 'Cụ Nguyễn Thị Thuần' },
-  { ngay: '18/9', ten: 'Nguyễn Hữu Thắng' },
+  { ngay: '18/9', ten: 'Cụ Nguyễn Hữu Thắng (đời số 2)' },
   { ngay: '18/10', ten: 'Cụ Phạm Thị Ân (đời số 1)' },
   { ngay: '8/11', ten: 'Cụ Nguyễn Hữu Thổ', lon: true },
-  { ngay: '18/11', ten: 'Ông Bàn' },
-  { ngay: '27/11', ten: 'Giỗ Cải' },
-  { ngay: '28/11', ten: 'Ông Đắc (đời số 1)' },
+  { ngay: '18/11', ten: 'Cụ Nguyễn Xuân Bàn' },
+  { ngay: '27/11', ten: 'Cụ Nguyễn Xuân Cải' },
+  { ngay: '28/11', ten: 'Cụ Tổ Nguyễn Hữu Đắc (đời số 1)' },
   { ngay: '1/12', ten: 'Bà Phạm Thị Lương' },
-  { ngay: '20/12', ten: 'Cụ Tự Xuân Bàng', lon: true },
+  { ngay: '20/12', ten: 'Cụ Nguyễn Xuân Bàng', lon: true },
 ];
 
 export const NgayGioQuanTrongModal: React.FC<{ open: boolean; onClose: () => void }> = ({ open, onClose }) => {
@@ -66,7 +66,7 @@ export const NgayGioQuanTrongModal: React.FC<{ open: boolean; onClose: () => voi
             </h3>
             <ul className="divide-y divide-stone-200 rounded-xl border border-stone-200 bg-white overflow-hidden">
               {LICH_GIO.map((x) => (
-                <li key={`${x.ngay}-${x.ten}`} className={`flex items-center gap-3 px-3 py-2 ${x.lon ? 'bg-amber-50 font-bold' : ''}`}>
+                <li key={`${x.ngay}-${x.ten}`} className={`flex items-center gap-3 px-3 py-2 ${x.lon ? 'bg-yellow-200 font-bold' : ''}`}>
                   <span className="w-14 shrink-0 font-bold text-red-900">{x.ngay}</span>
                   <span className="min-w-0">{x.ten}</span>
                   {x.lon && <span className="ml-auto shrink-0 text-xs font-bold text-amber-800 bg-amber-200 rounded-full px-2 py-0.5">Kỵ lớn</span>}
