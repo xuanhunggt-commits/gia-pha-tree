@@ -40,11 +40,11 @@ import {
 import { duongToIds, duongToLines, DuongToLine } from '../../utils/duongTo';
 
 /**
- * 25/12/2026 anh Hùng chốt bôi vàng khung:
- * - Dòng trưởng nam từ Nguyễn Xuân Hùng đi lên: Cải, Chản, Bàn, Chiếu,
- *   Viêm, Bàng, Dong, Thổ, Thắng, Cụ Tổ Đắc.
- * - Trưởng chi hiện tại: Chi I Xuân Hùng (khung chỉ ghi Trưởng nam), Chi II Hữu Tuấn (con Hữu Thịnh),
- *   Chi III Hữu Tùng (con Hữu Nguyên).
+ * 25/12/2026 anh Hùng chốt mẫu khung:
+ * - Các cụ đời 1-5: khung vàng nhạt.
+ * - Trưởng nam (Xuân Hùng lên tới Cụ Tổ), trưởng chi (Hữu Tuấn Chi II,
+ *   Hữu Tùng Chi III, Hữu Bội con Hữu Bối) và bố/ông của trưởng chi:
+ *   màu như mọi người nhưng đậm hơn + nhãn ★.
  */
 const TRUONG_NAM_IDS = new Set([
   'D11_001', 'D10_012', 'D9_027', 'D8_013', 'D7_005', 'D6_003',
@@ -54,6 +54,11 @@ const TRUONG_CHI: Record<string, string> = {
   D10_023: 'Trưởng Chi II',
   D10_036: 'Trưởng Chi III',
 };
+// Bố + ông của trưởng chi: Thịnh/Trường, Nguyên/Lý, Bối/Tắc.
+const DAM_HON_IDS = new Set([
+  'D9_043', 'D8_022', 'D9_069', 'D8_032', 'D9_008', 'D8_005',
+]);
+const laTruongChiBoi = (m: Member) => m.ho_ten === 'Nguyễn Hữu Bội' && m.id_bo === 'D9_008';
 
 interface OrgChartCanvasProps {
   members: Member[];
@@ -1220,9 +1225,11 @@ const OrgMemberCard: React.FC<OrgMemberCardProps> = React.memo(
           }
         }}
         className={`org-card group absolute rounded-xl border-2 shadow-sm flex flex-col justify-between cursor-pointer ${!editableMode && !connectingSource ? 'org-card-zoom' : ''} ${
-          TRUONG_NAM_IDS.has(member.id) || TRUONG_CHI[member.id]
-            ? 'border-yellow-500 bg-gradient-to-b from-yellow-200 to-yellow-50 ring-2 ring-yellow-400'
-            : `${roleTheme.border} ${roleTheme.bg}`
+          member.doi <= 5
+            ? 'border-yellow-500 bg-gradient-to-b from-yellow-100 to-yellow-50'
+            : TRUONG_NAM_IDS.has(member.id) || TRUONG_CHI[member.id] || DAM_HON_IDS.has(member.id) || laTruongChiBoi(member)
+              ? 'border-red-900 bg-gradient-to-b from-red-200 to-red-50 ring-2 ring-red-700'
+              : `${roleTheme.border} ${roleTheme.bg}`
         } ${isDimmed && !onDuongTo ? 'opacity-25' : 'opacity-100'} ${onDuongTo ? 'org-card-duong-to' : ''} ${
           isSelected
             ? 'ring-4 ring-amber-400 shadow-lg z-10'
@@ -1266,9 +1273,9 @@ const OrgMemberCard: React.FC<OrgMemberCardProps> = React.memo(
                   : card.mergedDaughters?.length
                     ? `Thứ ${member.thu_tu}–${card.mergedDaughters[card.mergedDaughters.length - 1].thu_tu}`
                     : `Thứ ${member.thu_tu}`}
-            {(TRUONG_NAM_IDS.has(member.id) || TRUONG_CHI[member.id]) && (
+            {(TRUONG_NAM_IDS.has(member.id) || TRUONG_CHI[member.id] || laTruongChiBoi(member)) && (
               <span className="ml-1 px-1 rounded bg-yellow-300 text-yellow-950 font-extrabold">
-                ★ {[TRUONG_NAM_IDS.has(member.id) ? 'Trưởng nam' : '', TRUONG_CHI[member.id] ?? ''].filter(Boolean).join(' • ')}
+                ★ {[TRUONG_NAM_IDS.has(member.id) ? 'Trưởng nam' : '', TRUONG_CHI[member.id] ?? (laTruongChiBoi(member) ? 'Trưởng chi' : '')].filter(Boolean).join(' • ')}
               </span>
             )}
           </span>
