@@ -54,6 +54,7 @@ import { useGenealogyStore } from './hooks/useGenealogyStore';
 import { useAppModals } from './hooks/useAppModals';
 import { CsvColumnKey, Member, MemberChange } from './types/genealogy';
 import { detectDataWarnings, hasOcrWarningText, rankMemberSearch } from './utils/genealogyRules';
+import { chiCua } from './utils/chiPhai';
 import { UpdateGuide } from './components/modals/UpdateGuide';
 import { motherConfirmNote } from './utils/motherProposal';
 import { encodeWifeOrder, WIFE_ORDER_CHANGE_FIELD, WIFE_ORDER_REQUEST_TYPE, wivesOfHusband } from './utils/wifeOrder';
@@ -110,6 +111,7 @@ export function App() {
   const [searchDropdownOpen, setSearchDropdownOpen] = useState(false);
 
   const [filterDoi, setFilterDoi] = useState<number | 'all'>('all');
+  const [filterChi, setFilterChi] = useState<'all' | 'Chi I' | 'Chi II' | 'Chi III' | 'chua'>('all');
   const [filterStatus, setFilterStatus] = useState<'all' | 'con_song' | 'da_mat'>('all');
   const [filterAcademic, setFilterAcademic] = useState<'all' | 'liet_sy'>('all');
   const [filterNeedsCheck, setFilterNeedsCheck] = useState<boolean>(false);
@@ -197,6 +199,7 @@ export function App() {
   // Multi-criteria Filter calculation
   const isAnyFilterActive =
     filterDoi !== 'all' ||
+    filterChi !== 'all' ||
     filterStatus !== 'all' ||
     filterAcademic !== 'all' ||
     filterNeedsCheck;
@@ -205,6 +208,10 @@ export function App() {
     if (!isAnyFilterActive) return [];
     return store.members.filter((m) => {
       if (filterDoi !== 'all' && m.doi !== filterDoi) return false;
+      if (filterChi !== 'all') {
+        const c = chiCua(m, store.members);
+        if (filterChi === 'chua' ? c !== null : c?.chi !== filterChi) return false;
+      }
       if (filterStatus !== 'all' && m.trang_thai !== filterStatus) return false;
       if (filterAcademic === 'liet_sy') {
         const txt = `${m.giai_thuong} ${m.ghi_chu}`.toLocaleUpperCase('vi-VN');
@@ -217,6 +224,7 @@ export function App() {
     });
   }, [
     filterAcademic,
+    filterChi,
     filterDoi,
     filterNeedsCheck,
     filterStatus,
@@ -261,6 +269,7 @@ export function App() {
 
   const resetFilters = () => {
     setFilterDoi('all');
+    setFilterChi('all');
     setFilterStatus('all');
     setFilterAcademic('all');
     setFilterNeedsCheck(false);
@@ -381,7 +390,7 @@ export function App() {
                 <div className="min-w-0">
                   <div className={`font-bold text-stone-900 truncate-vn ${variant === 'simple' ? 'text-lg' : 'text-xs'}`}>{m.ho_ten}</div>
                   <div className={`text-stone-500 truncate ${variant === 'simple' ? 'text-base' : 'text-[11px]'}`}>
-                    Đời {m.doi}
+                    Đời {m.doi} • {chiCua(m, store.members)?.chi ?? 'Chưa phân chi'}
                     {m.nam_sinh ? `• Sinh: ${m.nam_sinh}` : ''}
                     {m.ngay_gio_am ? `• Giỗ: ${m.ngay_gio_am} ÂL` : ''}
                   </div>
@@ -1165,6 +1174,18 @@ export function App() {
                   Đời thứ {d}
                 </option>
               ))}
+            </select>
+
+            <select
+              value={filterChi}
+              onChange={(e) => setFilterChi(e.target.value as any)}
+              className="px-2.5 py-1 rounded-lg border border-amber-300 bg-white font-semibold"
+            >
+              <option value="all">Tất cả Chi</option>
+              <option value="Chi I">Chi I (cụ Xuân Viêm)</option>
+              <option value="Chi II">Chi II (cụ Hữu Bút)</option>
+              <option value="Chi III">Chi III (cụ Hữu Quynh)</option>
+              <option value="chua">Chưa phân chi</option>
             </select>
 
             <select
