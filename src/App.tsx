@@ -111,7 +111,7 @@ export function App() {
   const [searchDropdownOpen, setSearchDropdownOpen] = useState(false);
 
   const [filterDoi, setFilterDoi] = useState<number | 'all'>('all');
-  const [filterChi, setFilterChi] = useState<'all' | 'Chi I' | 'Chi II' | 'Chi III' | 'chua'>('all');
+  const [filterChi, setFilterChi] = useState<'all' | 'Chi I' | 'Chi II' | 'Chi III' | 'Chi 1 - Tân Liêu' | 'Chi 2 - Tân Liêu' | 'chua'>('all');
   const [filterStatus, setFilterStatus] = useState<'all' | 'con_song' | 'da_mat'>('all');
   const [filterAcademic, setFilterAcademic] = useState<'all' | 'liet_sy'>('all');
   const [filterNeedsCheck, setFilterNeedsCheck] = useState<boolean>(false);
@@ -1185,6 +1185,8 @@ export function App() {
               <option value="Chi I">Chi I (cụ Xuân Viêm)</option>
               <option value="Chi II">Chi II (cụ Hữu Bút)</option>
               <option value="Chi III">Chi III (cụ Hữu Quynh)</option>
+              <option value="Chi 1 - Tân Liêu">Chi 1 - Tân Liêu (cụ Hữu Chí)</option>
+              <option value="Chi 2 - Tân Liêu">Chi 2 - Tân Liêu (cụ Hữu Đản)</option>
               <option value="chua">Chưa phân chi</option>
             </select>
 
