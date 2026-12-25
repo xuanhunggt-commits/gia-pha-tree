@@ -972,6 +972,18 @@ export function App() {
               </>
             )}
 
+            {/* 25/12/2026: Ngày giỗ quan trọng hiện mọi vai trò ở đầu trang,
+                ngoài nút trong thanh 4 nút của Thành viên. */}
+            <button
+              type="button"
+              onClick={() => setGioQuanTrongOpen(true)}
+              className="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-amber-50 border border-white/15 text-xs font-bold inline-flex items-center gap-1 transition cursor-pointer"
+              title="Ngày giỗ quan trọng của họ"
+            >
+              <Calendar className="w-4 h-4 text-amber-200" />
+              <span>Ngày giỗ quan trọng</span>
+            </button>
+
             {/* Lệnh 013: nút Hướng dẫn (mọi vai trò) */}
             <button
               type="button"
