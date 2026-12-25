@@ -39,6 +39,23 @@ import {
 } from '../../utils/treeLayout';
 import { duongToIds, duongToLines, DuongToLine } from '../../utils/duongTo';
 
+/**
+ * 25/12/2026 anh Hùng chốt bôi vàng khung:
+ * - Dòng trưởng nam từ Nguyễn Xuân Hùng đi lên: Cải, Chản, Bàn, Chiếu,
+ *   Viêm, Bàng, Dong, Thổ, Thắng, Cụ Tổ Đắc.
+ * - Trưởng chi hiện tại: Chi I Xuân Hùng, Chi II Hữu Tuấn (con Hữu Thịnh),
+ *   Chi III Hữu Tùng (con Hữu Nguyên).
+ */
+const TRUONG_NAM_IDS = new Set([
+  'D11_001', 'D10_012', 'D9_027', 'D8_013', 'D7_005', 'D6_003',
+  'D5_004', 'D4_002', 'D3_001', 'D2_001', 'D1_001',
+]);
+const TRUONG_CHI: Record<string, string> = {
+  D11_001: 'Trưởng Chi I',
+  D10_023: 'Trưởng Chi II',
+  D10_036: 'Trưởng Chi III',
+};
+
 interface OrgChartCanvasProps {
   members: Member[];
   selectedMemberId: string | null;
@@ -1204,8 +1221,10 @@ const OrgMemberCard: React.FC<OrgMemberCardProps> = React.memo(
           }
         }}
         className={`org-card group absolute rounded-xl border-2 shadow-sm flex flex-col justify-between cursor-pointer ${!editableMode && !connectingSource ? 'org-card-zoom' : ''} ${
-          roleTheme.border
-        } ${roleTheme.bg} ${isDimmed && !onDuongTo ? 'opacity-25' : 'opacity-100'} ${onDuongTo ? 'org-card-duong-to' : ''} ${
+          TRUONG_NAM_IDS.has(member.id) || TRUONG_CHI[member.id]
+            ? 'border-yellow-500 bg-gradient-to-b from-yellow-200 to-yellow-50 ring-2 ring-yellow-400'
+            : `${roleTheme.border} ${roleTheme.bg}`
+        } ${isDimmed && !onDuongTo ? 'opacity-25' : 'opacity-100'} ${onDuongTo ? 'org-card-duong-to' : ''} ${
           isSelected
             ? 'ring-4 ring-amber-400 shadow-lg z-10'
             : isHighlighted
@@ -1248,6 +1267,11 @@ const OrgMemberCard: React.FC<OrgMemberCardProps> = React.memo(
                   : card.mergedDaughters?.length
                     ? `Thứ ${member.thu_tu}–${card.mergedDaughters[card.mergedDaughters.length - 1].thu_tu}`
                     : `Thứ ${member.thu_tu}`}
+            {(TRUONG_NAM_IDS.has(member.id) || TRUONG_CHI[member.id]) && (
+              <span className="ml-1 px-1 rounded bg-yellow-300 text-yellow-950 font-extrabold">
+                ★ {[TRUONG_NAM_IDS.has(member.id) ? 'Trưởng nam' : '', TRUONG_CHI[member.id] ?? ''].filter(Boolean).join(' • ')}
+              </span>
+            )}
           </span>
           <div className="flex items-center gap-1 shrink-0">
             {/* Ngày giỗ KHÔNG hiện trên thanh tiêu đề nữa — chuẩn hóa như dòng vợ
