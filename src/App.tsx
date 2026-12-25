@@ -1030,42 +1030,43 @@ export function App() {
               </span>
               <ChevronDown className="w-3 h-3" />
             </button>
+
+            {/* 25/12/2026 anh Hùng: 2 nút tab Admin đưa lên cạnh nút Admin cho gọn. */}
+            {store.role === 'admin' && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('ORG_CHART')}
+                  className={`px-3 py-1 rounded-lg font-bold inline-flex items-center gap-1.5 transition cursor-pointer ${
+                    activeTab === 'ORG_CHART'
+                      ? 'bg-amber-400 text-amber-950 shadow-2xs'
+                      : 'bg-white/10 text-amber-100 hover:bg-white/20'
+                  }`}
+                >
+                  <FolderTree className="w-3.5 h-3.5" /> Sơ đồ Gia phả chính
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('ADMIN_EDITOR')}
+                  className={`px-3 py-1 rounded-lg font-bold inline-flex items-center gap-1.5 transition cursor-pointer ${
+                    activeTab === 'ADMIN_EDITOR'
+                      ? 'bg-amber-400 text-amber-950 shadow-2xs'
+                      : 'bg-white/10 text-amber-100 hover:bg-white/20'
+                  }`}
+                >
+                  <Wrench className="w-3.5 h-3.5" /> 🛠️ Sửa thông tin & Nối nhánh
+                  {warnings.length > 0 && (
+                    <span className="px-1.5 py-0.2 rounded-full bg-red-800 text-amber-200 text-[10px]">
+                      {warnings.length}
+                    </span>
+                  )}
+                </button>
+              </>
+            )}
           </div>
         </div>
 
-        {/* Admin Exclusive Workspace Tab Bar (Only rendered when logged in as Admin!) */}
-        {store.role === 'admin' && !headerCollapsed && (
-          <div className="mt-1.5 pt-1.5 border-t border-white/15 flex items-center gap-2 text-xs">
-            <button
-              type="button"
-              onClick={() => setActiveTab('ORG_CHART')}
-              className={`px-3 py-1 rounded-lg font-bold inline-flex items-center gap-1.5 transition cursor-pointer ${
-                activeTab === 'ORG_CHART'
-                  ? 'bg-amber-400 text-amber-950 shadow-2xs'
-                  : 'bg-white/10 text-amber-100 hover:bg-white/20'
-              }`}
-            >
-              <FolderTree className="w-3.5 h-3.5" /> Sơ đồ Gia phả chính
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab('ADMIN_EDITOR')}
-              className={`px-3 py-1 rounded-lg font-bold inline-flex items-center gap-1.5 transition cursor-pointer ${
-                activeTab === 'ADMIN_EDITOR'
-                  ? 'bg-amber-400 text-amber-950 shadow-2xs'
-                  : 'bg-white/10 text-amber-100 hover:bg-white/20'
-              }`}
-            >
-              <Wrench className="w-3.5 h-3.5" /> 🛠️ Sửa thông tin & Nối nhánh
-              {warnings.length > 0 && (
-                <span className="px-1.5 py-0.2 rounded-full bg-red-800 text-amber-200 text-[10px]">
-                  {warnings.length}
-                </span>
-              )}
-            </button>
-          </div>
-        )}
       </header>
 
       {/* Đang xem bản lưu trên máy (mất mạng): báo rõ + nút tải lại */}
