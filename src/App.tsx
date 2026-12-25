@@ -35,6 +35,7 @@ import {
 } from './components/modals/AuthAndBackupModal';
 import { KinshipModal } from './components/modals/KinshipModal';
 import { LunarCalendarModal } from './components/modals/LunarCalendarModal';
+import { NgayGioQuanTrongModal } from './components/modals/NgayGioQuanTrongModal';
 import { MemberDetailDrawer } from './components/common/MemberDetailDrawer';
 import { ChangeHistoryModal, formatChangeTime } from './components/admin/ChangeHistory';
 // Lệnh 032: giữ bảng "Tiến độ xác nhận" của bản họ Nguyễn Ô Cách (anh Hán chọn giữ).
@@ -117,6 +118,7 @@ export function App() {
 
   // Selected / Focused states on Org Chart
   const [selectedMemberId, setSelectedMemberId] = useState<string | null>(null);
+  const [gioQuanTrongOpen, setGioQuanTrongOpen] = useState(false);
   const [highlightedMemberId, setHighlightedMemberId] = useState<string | null>(null);
   const [focusedRootId, setFocusedRootId] = useState<string | null>(null);
   const [focusRequest, setFocusRequest] = useState<{ memberId: string; nonce: number } | null>(
@@ -634,9 +636,7 @@ export function App() {
     <div className="h-dvh w-screen flex flex-col overflow-hidden bg-[#fdf8ef] text-stone-900">
       {/* Top Heritage Header */}
       <header
-        className={`sticky top-0 bg-gradient-to-r from-red-950 via-red-900 to-red-950 text-amber-50 border-b-2 border-amber-500/60 px-3 sm:px-5 shadow-md shrink-0 z-30 ${
-          headerCollapsed ? 'py-1.5' : 'py-2 sm:py-2.5'
-        }`}
+        className={`sticky top-0 bg-gradient-to-r from-red-950 via-red-900 to-red-950 text-amber-50 border-b-2 border-amber-500/60 px-3 sm:px-5 shadow-md shrink-0 z-30 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))]`}
       >
         <div className="flex flex-wrap items-center justify-between gap-2.5">
           {/* Brand Title & Realtime Indicator */}
@@ -1115,11 +1115,11 @@ export function App() {
             </button>
             <button
               type="button"
-              onClick={() => setGuideOpen(true)}
+              onClick={() => setGioQuanTrongOpen(true)}
               className="min-h-9 px-2 py-1.5 rounded-xl bg-white hover:bg-amber-100 border-2 border-amber-400 text-red-900 text-sm sm:text-base font-bold inline-flex items-center gap-2 justify-center shadow-sm cursor-pointer transition"
             >
-              <HelpCircle className="w-4 h-4 shrink-0" />
-              Hướng dẫn
+              <Calendar className="w-4 h-4 shrink-0" />
+              Ngày giỗ quan trọng
             </button>
           </div>
           {simpleSearchOpen && (
@@ -1545,6 +1545,7 @@ export function App() {
       />
 
       {/* Modals */}
+      <NgayGioQuanTrongModal open={gioQuanTrongOpen} onClose={() => setGioQuanTrongOpen(false)} />
       <LunarCalendarModal
         open={lunarModalOpen}
         members={store.members}
