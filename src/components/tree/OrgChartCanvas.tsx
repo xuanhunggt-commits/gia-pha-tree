@@ -58,7 +58,7 @@ const TRUONG_CHI: Record<string, string> = {
 const DAM_HON_IDS = new Set([
   'D9_043', 'D8_022', 'D9_069', 'D8_032', 'D9_008', 'D8_005',
 ]);
-const laTruongChiBoi = (m: Member) => m.ho_ten === 'Nguyễn Hữu Bội' && m.id_bo === 'D9_008';
+const laTruongChiBoi = (m: Member) => m.ho_ten === 'Nguyễn Hữu Bội' && m.doi === 10;
 
 interface OrgChartCanvasProps {
   members: Member[];
