@@ -43,7 +43,7 @@ import { duongToIds, duongToLines, DuongToLine } from '../../utils/duongTo';
  * 25/12/2026 anh Hùng chốt bôi vàng khung:
  * - Dòng trưởng nam từ Nguyễn Xuân Hùng đi lên: Cải, Chản, Bàn, Chiếu,
  *   Viêm, Bàng, Dong, Thổ, Thắng, Cụ Tổ Đắc.
- * - Trưởng chi hiện tại: Chi I Xuân Hùng, Chi II Hữu Tuấn (con Hữu Thịnh),
+ * - Trưởng chi hiện tại: Chi I Xuân Hùng (khung chỉ ghi Trưởng nam), Chi II Hữu Tuấn (con Hữu Thịnh),
  *   Chi III Hữu Tùng (con Hữu Nguyên).
  */
 const TRUONG_NAM_IDS = new Set([
@@ -51,7 +51,6 @@ const TRUONG_NAM_IDS = new Set([
   'D5_004', 'D4_002', 'D3_001', 'D2_001', 'D1_001',
 ]);
 const TRUONG_CHI: Record<string, string> = {
-  D11_001: 'Trưởng Chi I',
   D10_023: 'Trưởng Chi II',
   D10_036: 'Trưởng Chi III',
 };
