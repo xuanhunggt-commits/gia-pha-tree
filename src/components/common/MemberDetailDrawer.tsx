@@ -306,10 +306,10 @@ export function MemberDetailDrawer({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Lệnh 027: khung 3 phần. Đầu (tên) và chân (xác nhận + nút) cố định, chỉ phần giữa cuộn. */}
-        <div data-vung="dau" className="shrink-0 relative z-20 px-5 py-5 pr-16 text-white shadow-md" style={{ background: avatarColor }}>
+        <div data-vung="dau" className="shrink-0 relative z-20 px-5 pb-4 pt-[max(1rem,env(safe-area-inset-top))] pr-16 text-white shadow-md" style={{ background: avatarColor }}>
           <button
             type="button"
-            className="absolute top-3 right-3 z-10 w-11 h-11 flex items-center justify-center rounded-lg bg-white/20 hover:bg-white/40 text-white cursor-pointer"
+            className="absolute top-[max(0.75rem,env(safe-area-inset-top))] right-3 z-10 w-11 h-11 flex items-center justify-center rounded-lg bg-white/20 hover:bg-white/40 text-white cursor-pointer"
             onClick={onClose}
             aria-label="Đóng"
           >
@@ -489,7 +489,8 @@ export function MemberDetailDrawer({
               {showsHusbandInfo(member) && (
                 <InfoItem label="Thông tin nhà chồng" value={member.thong_tin_chong || '—'} />
               )}
-              <InfoItem label="Ghi chú" value={member.ghi_chu || '—'} />
+              {/* 25/12/2026 anh Hùng: ghi chú nội bộ, chỉ Admin xem. */}
+              {role === 'admin' && <InfoItem label="Ghi chú" value={member.ghi_chu || '—'} />}
               <label className="flex items-center gap-3 min-h-[44px] cursor-pointer font-semibold text-stone-800">
                 <input
                   type="checkbox"
@@ -788,7 +789,8 @@ export function MemberDetailDrawer({
           </section>
 
 
-          {fetchMemberChanges && (
+          {/* 25/12/2026 anh Hùng: lịch sử thay đổi chỉ Admin xem. */}
+          {role === 'admin' && fetchMemberChanges && (
             <MemberHistorySection
               member={member}
               role={role}

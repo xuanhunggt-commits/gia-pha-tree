@@ -229,7 +229,6 @@ export function ConfirmationPage({
                   <div><dt className="text-stone-500 inline">Năm mất: </dt><dd className="inline font-medium">{chiNam(m.ngay_mat) || '—'}</dd></div>
                   <div><dt className="text-stone-500 inline">Ngày giỗ: </dt><dd className="inline font-medium">{m.ngay_gio_am ? `${m.ngay_gio_am} ÂL` : '—'}</dd></div>
                 </dl>
-                {m.ghi_chu && <p className="mt-1.5 text-xs text-stone-600">Ghi chú: {m.ghi_chu}</p>}
                 {(who || untick || pendingCount > 0) && (
                   <p className="mt-2 text-xs text-stone-600">
                     {who && `${who}${m.xac_nhan_luc ? ` lúc ${new Date(m.xac_nhan_luc).toLocaleString('vi-VN')}` : ''}`}
