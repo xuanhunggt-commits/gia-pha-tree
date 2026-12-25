@@ -212,6 +212,8 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
     for (const col of CSV_COLUMNS) {
       // "Chưa xác minh" + mẹ (id_me) là Admin-only, không đưa vào đề xuất Thành viên.
       if (col === 'chua_xac_minh' || col === 'id_me') continue;
+      // Ghi chú nội bộ không nạp vào form Thành viên.
+      if (col === 'ghi_chu' && role !== 'admin') { init[col] = ''; continue; }
       init[col] = col === 'hien_thi_in' ? (member.hien_thi_in === false ? '0' : '1') : member[col] as string | number;
     }
     return init;
@@ -259,9 +261,13 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
     );
   }, [pendingRequests, activeMember]);
 
-  const editableFields = hidePrivateFields
-    ? EDITABLE_PROFILE_FIELDS.filter((c) => c !== 'so_dien_thoai' && c !== 'dia_chi')
-    : EDITABLE_PROFILE_FIELDS;
+  // 25/12/2026 anh Hùng: ghi chú nội bộ, Thành viên không xem/sửa ô này;
+  // thông tin bổ sung ghi ở ô Ghi chú mô tả khi gửi đề xuất, Admin duyệt.
+  const editableFields = EDITABLE_PROFILE_FIELDS.filter(
+    (c) =>
+      (role === 'admin' || c !== 'ghi_chu') &&
+      (!hidePrivateFields || (c !== 'so_dien_thoai' && c !== 'dia_chi')),
+  );
 
   // Compute field-level delta in real-time
   const computedChanges = useMemo(() => {
