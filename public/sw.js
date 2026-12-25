@@ -5,7 +5,7 @@
    - Ảnh/font/static còn lại: stale-while-revalidate.
    - Không đụng Supabase API/realtime; dữ liệu gia phả offline do app tự
      lưu trong localStorage sau khi đăng nhập tải thành công. */
-const CACHE_NAME = 'gia-pha-ho-nguyen-v3';
+const CACHE_NAME = 'gia-pha-ho-nguyen-v4';
 const APP_SHELL = [
   '/',
   '/index.html',
