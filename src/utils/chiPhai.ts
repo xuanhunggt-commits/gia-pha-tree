@@ -5,13 +5,16 @@ import type { Member } from '../types/genealogy';
  * - Chi I: con cháu cụ Nguyễn Xuân Viêm (D6_003)
  * - Chi II: con cháu cụ Nguyễn Hữu Bút (D6_004)
  * - Chi III: con cháu cụ Nguyễn Hữu Quynh (D6_005)
- * Vợ theo chồng, con theo bố. Ngoài 3 nhánh này (đời 1-5, nhánh cụ
- * Hữu Thành/Hữu Lễ đời 6, người chưa nối) là "Chưa phân chi".
+ * Cành Tân Liêu (từ cụ Hữu Sự, Xuân Khôi trở xuống): Chi 1 từ cụ
+ * Hữu Chí (D7_002, trưởng chi Hữu Bội), Chi 2 từ cụ Hữu Đản (D7_004).
+ * Vợ theo chồng, con theo bố. Ngoài các nhánh này là "Chưa phân chi".
  */
 export const CHI_GOC: Record<string, { chi: string; cu: string }> = {
   D6_003: { chi: 'Chi I', cu: 'Nguyễn Xuân Viêm' },
   D6_004: { chi: 'Chi II', cu: 'Nguyễn Hữu Bút' },
   D6_005: { chi: 'Chi III', cu: 'Nguyễn Hữu Quynh' },
+  D7_002: { chi: 'Chi 1 - Tân Liêu', cu: 'Nguyễn Hữu Chí' },
+  D7_004: { chi: 'Chi 2 - Tân Liêu', cu: 'Nguyễn Hữu Đản' },
 };
 
 export type ChiPhai = { chi: string; cu: string } | null;
