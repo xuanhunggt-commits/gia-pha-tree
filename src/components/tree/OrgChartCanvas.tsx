@@ -53,7 +53,7 @@ const TRUONG_NAM_IDS = new Set([
 const TRUONG_CHI: Record<string, string> = {
   D10_023: 'Trưởng Chi II',
   D10_036: 'Trưởng Chi III',
-  D10_001: 'Trưởng chi',
+  D10_001: 'Trưởng Chi 1 - Tân Liêu',
 };
 // Bố + ông của trưởng chi: Thịnh/Trường, Nguyên/Lý, Bối/Tắc.
 const DAM_HON_IDS = new Set([
