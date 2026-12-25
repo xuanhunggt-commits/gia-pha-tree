@@ -9,6 +9,7 @@ import { confirmerLabel, untickNote } from '../../utils/confirmation';
 import { canRemindGio } from '../../utils/gioReminder';
 import { confirmationStatusBadgeClass } from './ConfirmationPage';
 import { chiNam, computeEldestSonIds, getFamilyRelations, getPersonSymbols } from '../../utils/genealogyRules';
+import { nhanChi } from '../../utils/chiPhai';
 import { SymbolBadges } from '../tree/SymbolBadges';
 import { MemberHistorySection } from '../admin/ChangeHistory';
 import type { MemberChangesResult } from '../../hooks/useGenealogyStore';
@@ -353,6 +354,7 @@ export function MemberDetailDrawer({
                 {member.gioi_tinh === 'Nam' ? 'Nam' : 'Nữ'} • Thứ tự:{' '}
                 {member.vai_tro === 'vo_dau' && member.id_chong ? `Vợ thứ ${member.thu_tu}` : member.vai_tro === 'vo_dau' ? 'Con dâu chưa rõ chồng' : `Con thứ ${member.thu_tu}`}
               </p>
+              <p className="text-base font-bold text-amber-200">{nhanChi(member, allMembers)}</p>
             </div>
           </div>
         </div>
